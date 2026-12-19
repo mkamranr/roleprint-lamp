@@ -306,4 +306,6 @@ This writes `dist/roleprint-<version>.zip`. The zip contains the full source, te
 
 ## License
 
-Proprietary. All rights reserved. If you publish this repository, keep it private or add a license of your choice.
+Roleprint is released under the license in the [LICENSE] file at the root of this repository. Read it before you use, copy, modify or distribute the code.
+
+The libraries in vendor/ keep their own licenses (MIT, Apache-2.0 and LGPL), which you'll find inside each package's folder. The Inter and Source Serif 4 fonts in public/assets/fonts/ are under the SIL Open Font License.
