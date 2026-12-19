@@ -1,0 +1,222 @@
+{
+  "weak_phrases": [
+    {
+      "phrase": "responsible for",
+      "hint": "Describe what you did and its result rather than listing a duty."
+    },
+    {
+      "phrase": "duties included",
+      "hint": "Replace duty lists with what you achieved or delivered."
+    },
+    {
+      "phrase": "tasked with",
+      "hint": "State the action you took and the outcome, not just the assignment."
+    },
+    {
+      "phrase": "worked on",
+      "hint": "Say what your specific contribution was and what changed as a result."
+    },
+    {
+      "phrase": "helped with",
+      "hint": "Clarify your own role, e.g. what you built, ran or improved."
+    },
+    {
+      "phrase": "assisted with",
+      "hint": "Explain the part you handled yourself and the result, if you can."
+    },
+    {
+      "phrase": "involved in",
+      "hint": "Specify your role and contribution rather than general involvement."
+    },
+    {
+      "phrase": "participated in",
+      "hint": "Say what you contributed and what it led to."
+    },
+    {
+      "phrase": "in charge of",
+      "hint": "Use a direct verb such as 'Led' or 'Managed' and add scope or results."
+    },
+    {
+      "phrase": "handled",
+      "hint": "Be specific about what you handled, at what scale, and the outcome."
+    },
+    {
+      "phrase": "dealt with",
+      "hint": "Use a more precise verb, e.g. 'Resolved', 'Processed' or 'Negotiated'."
+    },
+    {
+      "phrase": "various",
+      "hint": "Name the specific items, or give a number, instead of 'various'."
+    },
+    {
+      "phrase": "hard-working",
+      "hint": "Show diligence through achievements rather than stating it."
+    },
+    {
+      "phrase": "team player",
+      "hint": "Give an example of collaboration and its result instead."
+    },
+    {
+      "phrase": "detail-oriented",
+      "hint": "Show attention to detail through a concrete example or outcome."
+    },
+    {
+      "phrase": "go-getter",
+      "hint": "Replace with evidence of initiative, such as something you started or improved."
+    },
+    {
+      "phrase": "self-starter",
+      "hint": "Show initiative with a specific example rather than a label."
+    },
+    {
+      "phrase": "think outside the box",
+      "hint": "Describe the actual creative solution and its effect."
+    },
+    {
+      "phrase": "proven track record",
+      "hint": "Let your listed achievements demonstrate the track record."
+    },
+    {
+      "phrase": "excellent communication skills",
+      "hint": "Show communication through examples such as presentations, reports or stakeholders managed."
+    },
+    {
+      "phrase": "results-driven",
+      "hint": "Show the results themselves rather than describing yourself as results-driven."
+    },
+    {
+      "phrase": "day-to-day",
+      "hint": "Focus on notable outcomes rather than routine activity where you can."
+    }
+  ],
+  "action_verbs": {
+    "leadership": [
+      "Led",
+      "Directed",
+      "Managed",
+      "Supervised",
+      "Mentored",
+      "Coached",
+      "Championed",
+      "Oversaw",
+      "Headed",
+      "Mobilized"
+    ],
+    "delivery": [
+      "Delivered",
+      "Launched",
+      "Implemented",
+      "Executed",
+      "Completed",
+      "Shipped",
+      "Coordinated",
+      "Produced",
+      "Established",
+      "Rolled out"
+    ],
+    "improvement": [
+      "Improved",
+      "Streamlined",
+      "Reduced",
+      "Increased",
+      "Accelerated",
+      "Simplified",
+      "Modernized",
+      "Restructured",
+      "Strengthened",
+      "Automated"
+    ],
+    "analysis": [
+      "Analyzed",
+      "Assessed",
+      "Evaluated",
+      "Investigated",
+      "Identified",
+      "Measured",
+      "Forecast",
+      "Modeled",
+      "Audited",
+      "Researched"
+    ],
+    "communication": [
+      "Presented",
+      "Negotiated",
+      "Persuaded",
+      "Authored",
+      "Briefed",
+      "Facilitated",
+      "Advised",
+      "Influenced",
+      "Trained",
+      "Published"
+    ],
+    "technical": [
+      "Built",
+      "Developed",
+      "Designed",
+      "Engineered",
+      "Architected",
+      "Configured",
+      "Deployed",
+      "Integrated",
+      "Migrated",
+      "Programmed"
+    ]
+  },
+  "filler_words": [
+    "very",
+    "really",
+    "various",
+    "etc.",
+    "basically",
+    "actually",
+    "just",
+    "quite",
+    "extremely",
+    "successfully",
+    "highly",
+    "numerous"
+  ],
+  "risky_claims": [
+    {
+      "phrase": "expert in",
+      "hint": "Make sure you can evidence expert-level claims with specific achievements."
+    },
+    {
+      "phrase": "world-class",
+      "hint": "Superlatives are hard to verify; replace with specific, evidenced results."
+    },
+    {
+      "phrase": "guru",
+      "hint": "Informal titles can read as unprofessional; describe your experience level plainly."
+    },
+    {
+      "phrase": "ninja",
+      "hint": "Informal titles can read as unprofessional; describe your skills and evidence instead."
+    },
+    {
+      "phrase": "rockstar",
+      "hint": "Informal titles can read as unprofessional; describe your skills and evidence instead."
+    },
+    {
+      "phrase": "100%",
+      "hint": "Absolute figures invite scrutiny; check that the number is accurate and verifiable."
+    },
+    {
+      "phrase": "best in",
+      "hint": "Only claim rankings you can support with a source, such as a named award."
+    },
+    {
+      "phrase": "fluent in all",
+      "hint": "Check each claimed proficiency is accurate; interviewers may test it."
+    },
+    {
+      "phrase": "single-handedly",
+      "hint": "Make sure the claim is accurate and acknowledges others where relevant."
+    },
+    {
+      "phrase": "unparalleled",
+      "hint": "Superlatives are hard to verify; let specific results speak instead."
+    }
+  ]
+}

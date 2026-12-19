@@ -1,0 +1,16 @@
+/* Summit: big name, accent title, bold contact line with accent icons, heavy headings over a strong rule. */
+.tpl-summit .name { font-size: 28pt; font-weight: 700; color: #1e2536; letter-spacing: -.01em; }
+.tpl-summit .headline { font-size: 13pt; font-weight: 600; color: __ACCENT__; margin-top: 3pt; }
+.tpl-summit .contact { color: #1e2536; font-weight: 600; font-size: 9.2pt; margin-top: 8pt; }
+.tpl-summit .contact-item { margin-right: 10pt; }
+.tpl-summit .section { margin-top: calc(12pt * __SCALE__); }
+.tpl-summit .section-title { font-size: 13.5pt; font-weight: 700; color: #1e2536; letter-spacing: .01em; border-bottom: 2.4pt solid #1e2536; padding-bottom: 2pt; margin-bottom: 7pt; }
+.tpl-summit .entry { margin-bottom: 0; padding-bottom: calc(6pt * __SCALE__); }
+.tpl-summit .entry + .entry { border-top: 1px dashed #c3c8d1; padding-top: calc(6pt * __SCALE__); }
+.tpl-summit .entry-title { font-size: 11pt; font-weight: 600; color: #1e2536; }
+.tpl-summit .entry-org { font-size: 10.2pt; font-weight: 600; color: __ACCENT__; margin-top: 1pt; }
+.tpl-summit .entry-meta { color: #374151; font-size: 9pt; margin-top: 2pt; }
+.tpl-summit .bullets { padding-left: 12pt; }
+.tpl-summit .grid-title { font-size: 10pt; font-weight: 600; color: #1e2536; }
+.tpl-summit .lang-name { font-size: 10pt; font-weight: 600; color: #1e2536; }
+.tpl-summit .lang-level { font-size: 9pt; color: #374151; }

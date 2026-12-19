@@ -1,0 +1,5 @@
+.tpl-editorial .name { font-size: 30pt; font-weight: 600; color: #1c1917; }
+.tpl-editorial .headline { font-family: __HEADING_FONT__; font-style: italic; font-weight: 400; color: __ACCENT__; font-size: 12.5pt; }
+.tpl-editorial .header { padding-bottom: 8pt; border-bottom: 1px solid #d6d3d1; }
+.tpl-editorial .section-title { border-bottom: none; color: __ACCENT__; letter-spacing: .16em; font-size: 9.2pt; font-family: __FONT__; }
+.tpl-editorial .entry-title { font-family: __HEADING_FONT__; font-size: 11pt; font-weight: 600; }

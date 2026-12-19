@@ -1,0 +1,67 @@
+/* Shared resume styles. Must stay within Dompdf's CSS support: no flex/grid, no CSS variables. */
+@page { size: __PAGE__; margin: 15mm 16mm 15mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; }
+.mode-preview, .mode-preview body { margin: 0; }
+body { font-family: __FONT__; color: #1c2434; font-size: calc(9.6pt * __SCALE__); line-height: 1.42; }
+.mode-preview { background: #e9eef6; padding: 16px 0; }
+.mode-preview .page { width: __PAGE_W__; min-height: 297mm; margin: 0 auto; background: #fff; padding: 15mm 16mm; box-shadow: 0 2px 14px rgba(15, 30, 70, .12); }
+.mode-pdf .page { padding: 0; }
+h1, h2, h3, p { margin: 0; }
+.header { margin-bottom: 10pt; }
+.name { font-family: __HEADING_FONT__; font-size: 22pt; line-height: 1.15; font-weight: 700; color: #0b1a3d; }
+.headline { font-size: 11.5pt; font-weight: 600; color: __ACCENT__; margin-top: 2pt; }
+.contact { font-size: 8.8pt; color: #475569; margin-top: 5pt; }
+.contact .sep { color: #94a3b8; }
+.section { margin-top: calc(11pt * __SCALE__); }
+.section-title { font-family: __HEADING_FONT__; font-size: 10.5pt; font-weight: 700; color: #0b1a3d; text-transform: uppercase; letter-spacing: .06em; padding-bottom: 3pt; border-bottom: 1px solid __ACCENT_MID__; margin-bottom: 6pt; page-break-after: avoid; }
+.summary { color: #26324a; }
+.entry { margin-bottom: calc(7pt * __SCALE__); page-break-inside: avoid; }
+.entry-head { width: 100%; border-collapse: collapse; }
+.entry-head td { padding: 0; vertical-align: baseline; }
+.eh-main { text-align: left; }
+.eh-date { text-align: right; white-space: nowrap; font-size: 8.8pt; color: #475569; padding-left: 8pt; width: 1%; }
+.entry-title { font-weight: 700; color: #0b1a3d; font-size: 10pt; }
+.entry-sub { color: #475569; }
+.entry-org { color: #334155; font-weight: 500; font-size: 9.2pt; }
+.entry-desc { margin-top: 2pt; color: #334155; }
+.bullets { margin: 3pt 0 0 0; padding-left: 13pt; }
+.bullets li { margin-bottom: 1.5pt; padding-left: 1pt; }
+.entry-tags, .entry-url { font-size: 8.6pt; color: #475569; margin-top: 2pt; }
+.entry-tags span { font-weight: 600; }
+.skill-line { margin-bottom: 2pt; }
+.skill-line strong { color: #0b1a3d; }
+
+/* Shared pieces used by the layout options in Templates (header, icons, skills, entry). */
+.ico { width: 8.6pt; height: 8.6pt; vertical-align: -1.2pt; }
+.contact-item { white-space: nowrap; display: inline-block; }
+.header-summary { margin-top: 8pt; }
+.skill-list { margin: 0; padding-left: 12pt; }
+.skill-list li { margin-bottom: 2pt; }
+.skill-grid { width: 100%; border-collapse: collapse; }
+.skill-grid td { padding: 0 6pt 2.5pt 0; vertical-align: top; }
+.skill-grid-2 td { width: 50%; }
+.skill-grid-4 td { width: 25%; }
+.skill-grid .dot { color: #334155; }
+.eh-line { font-size: 10pt; }
+.entry-meta { font-size: 8.8pt; color: #475569; margin-top: 2pt; }
+.meta-item { margin-right: 14pt; white-space: nowrap; display: inline-block; }
+.entry-org-inline { color: #334155; font-weight: 500; }
+.split { width: 100%; border-collapse: collapse; }
+.split td { padding: 0; vertical-align: top; }
+.split-r { text-align: right; width: 38%; }
+.contact-row { font-size: 9pt; margin-bottom: 3pt; }
+/* Right-hand column: the panel is positioned beside the main column on page 1. */
+.cols { position: relative; }
+.side-right { position: absolute; top: 0; right: 0; }
+/* Three-column grids for short items (courses, awards) and languages. */
+.grid3 { width: 100%; border-collapse: collapse; }
+.grid3 > tbody > tr > td, .grid3 > tr > td { width: 33.33%; vertical-align: top; padding: 0 12pt 7pt 0; }
+.grid-title { font-weight: 700; color: #0b1a3d; font-size: 9.8pt; line-height: 1.3; }
+.grid-meta { font-size: 8.8pt; color: #475569; margin-top: 2pt; }
+.lang-row { width: 100%; border-collapse: collapse; }
+.lang-row td { padding: 0; vertical-align: middle; }
+.lang-name { font-weight: 700; color: #0b1a3d; }
+.lang-level { color: #475569; font-size: 8.8pt; }
+.lang-dots-cell { text-align: right; width: 1%; white-space: nowrap; }
+.lang-dots { width: 60pt; height: 10pt; }

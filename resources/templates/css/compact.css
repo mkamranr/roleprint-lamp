@@ -1,0 +1,7 @@
+.tpl-compact { font-size: calc(8.9pt * __SCALE__); line-height: 1.32; }
+.tpl-compact .name { font-size: 18pt; }
+.tpl-compact .headline { font-size: 10pt; }
+.tpl-compact .section { margin-top: calc(7pt * __SCALE__); }
+.tpl-compact .section-title { font-size: 9.4pt; margin-bottom: 4pt; border-bottom-color: #cbd5e1; }
+.tpl-compact .entry { margin-bottom: calc(4pt * __SCALE__); }
+.tpl-compact .bullets li { margin-bottom: 0; }

@@ -1,0 +1,25 @@
+/* Contrast: dark sidebar strip (painted on every PDF page by Exporter), timeline for experience. */
+@page { margin: 15mm 16mm 15mm 0; }
+.tpl-contrast .side-bg { display: none; }
+.tpl-contrast .side { position: absolute; left: 0; top: 0; width: 46mm; padding: 0 9mm 0 9mm; box-sizing: content-box; color: #ffffff; }
+.tpl-contrast .main { margin-left: 74mm; }
+.tpl-contrast .side .name { font-size: 18pt; color: #ffffff; text-transform: uppercase; text-align: center; letter-spacing: .02em; }
+.tpl-contrast .side .headline { color: #e5e7eb; font-size: 10pt; font-weight: 400; text-align: center; margin-bottom: 12pt; }
+.tpl-contrast .side .section-title { color: #ffffff; border-bottom: 1px solid #ffffff; font-size: 10pt; letter-spacing: .06em; }
+.tpl-contrast .side-contact p { font-size: 8.4pt; color: #ffffff; margin-bottom: 4pt; word-wrap: break-word; }
+.tpl-contrast .side-contact .ico { margin-right: 3pt; }
+.tpl-contrast .side .section { margin-top: 13pt; }
+.tpl-contrast .side .skill-list { padding-left: 0; list-style: none; }
+.tpl-contrast .side .skill-list li { font-size: 9pt; font-weight: 600; color: #ffffff; margin-bottom: 3pt; }
+.tpl-contrast .side .skill-line, .tpl-contrast .side .entry-title, .tpl-contrast .side .entry-org, .tpl-contrast .side .eh-date, .tpl-contrast .side .entry-sub, .tpl-contrast .side .entry-desc, .tpl-contrast .side li { color: #ffffff; }
+.tpl-contrast .side .entry-head td { display: block; text-align: left; padding-left: 0; }
+.tpl-contrast .side .entry-org { font-style: italic; }
+.tpl-contrast .main .section:first-child { margin-top: 0; }
+.tpl-contrast .main .section-title { color: #33373c; font-weight: 500; font-size: 11pt; text-transform: none; letter-spacing: .02em; border-bottom: 1px solid #4b5563; }
+.tpl-contrast .entry-timeline { border-left: 1px solid #9ca3af; padding-left: 11pt; margin-left: 4pt; margin-bottom: 0; padding-bottom: 8pt; position: relative; }
+.tpl-contrast .entry-timeline .tl-dot { position: absolute; left: -4pt; top: 2pt; width: 5.5pt; height: 5.5pt; border: 1px solid #4b5563; border-radius: 4pt; background: #ffffff; }
+.tpl-contrast .entry-timeline .eh-date { font-style: italic; }
+.tpl-contrast .entry-timeline .entry-org { font-style: italic; font-weight: 400; }
+.mode-preview.tpl-contrast .page { position: relative; padding: 15mm 16mm 15mm 0; overflow: hidden; }
+.mode-preview.tpl-contrast .side-bg { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 64mm; background: __ACCENT__; }
+.mode-preview.tpl-contrast .side { top: 15mm; }

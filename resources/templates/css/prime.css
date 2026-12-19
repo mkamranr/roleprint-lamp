@@ -1,0 +1,10 @@
+/* Prime: centred classic with a strong rule; dates aligned right. */
+.tpl-prime .header { text-align: center; border-bottom: 2px solid __ACCENT__; padding-bottom: 7pt; margin-bottom: 4pt; }
+.tpl-prime .name { font-size: 25pt; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; color: #111111; }
+.tpl-prime .headline { color: #1f2937; font-size: 12pt; font-weight: 400; margin-top: 3pt; }
+.tpl-prime .contact { color: #1f2937; font-size: 9.4pt; margin-top: 5pt; }
+.tpl-prime .contact .sep { color: #111111; }
+.tpl-prime .section-title { color: #111111; font-size: 12.5pt; border-bottom: none; letter-spacing: .01em; padding-bottom: 0; margin-bottom: 5pt; }
+.tpl-prime .entry-title { color: #111111; }
+.tpl-prime .eh-date { color: #1f2937; font-size: 9pt; }
+.tpl-prime .entry-org { font-weight: 400; color: #1f2937; }

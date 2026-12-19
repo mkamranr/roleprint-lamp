@@ -1,0 +1,10 @@
+/* Banner: solid colour band across the top of page 1, then one column. */
+.tpl-banner .header-band { background: __ACCENT__; margin: -15mm -16mm 4pt -16mm; padding: 11mm 16mm 9mm 16mm; }
+.tpl-banner .header-band .name { color: #ffffff; font-size: 26pt; font-weight: 500; }
+.tpl-banner .header-band .headline { color: #dbe7f6; font-size: 12.5pt; font-weight: 400; margin-top: 4pt; }
+.tpl-banner .header-band .contact { color: #ffffff; font-size: 9.4pt; margin-top: 10pt; }
+.tpl-banner .header-band .contact-item { margin-right: 14pt; }
+.tpl-banner .section-title { color: __ACCENT__; font-size: 13pt; border-bottom: none; letter-spacing: .02em; padding-bottom: 0; margin-bottom: 5pt; }
+.tpl-banner .entry-title { color: #111827; font-size: 10pt; }
+.tpl-banner .entry-meta { margin-bottom: 1pt; }
+.tpl-banner .summary { color: #1f2937; }

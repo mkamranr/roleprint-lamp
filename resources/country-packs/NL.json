@@ -1,0 +1,138 @@
+{
+  "code": "NL",
+  "name": "Netherlands",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One to two pages.",
+    "mid": "Two pages is common.",
+    "senior": "Two pages is typical; keep older roles brief.",
+    "note": "A direct, concise style is generally appreciated."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages",
+    "certifications",
+    "projects",
+    "volunteering",
+    "awards",
+    "publications"
+  ],
+  "section_labels": {
+    "summary": "Profile",
+    "experience": "Work Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications and Courses",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "optional",
+    "explanation": "Photos are seen on some Dutch CVs but are optional, and many employers do not expect one. You decide; follow any instructions in the posting."
+  },
+  "personal_details": {
+    "avoid": [
+      "religion",
+      "marital_status",
+      "number_of_children",
+      "gender",
+      "place_of_birth"
+    ],
+    "optional": [
+      "photo",
+      "date_of_birth",
+      "nationality",
+      "work_authorization",
+      "language_level",
+      "driving_licence"
+    ],
+    "explanation": "Dutch CVs sometimes include a photo or date of birth, but these are optional. Equal treatment law means employers should not base decisions on personal characteristics."
+  },
+  "optional_fields": [
+    {
+      "key": "photo",
+      "label": "Photo",
+      "guidance": "Optional. If included, use a recent professional photo."
+    },
+    {
+      "key": "date_of_birth",
+      "label": "Date of birth",
+      "guidance": "Optional. Sometimes included on Dutch CVs, but not required."
+    },
+    {
+      "key": "nationality",
+      "label": "Nationality",
+      "guidance": "Optional. Some applicants include it; it is not required."
+    },
+    {
+      "key": "work_authorization",
+      "label": "Work permit",
+      "guidance": "Optional. If you are from outside the EU/EEA, a brief note on your right to work can help."
+    },
+    {
+      "key": "language_level",
+      "label": "Language proficiency",
+      "guidance": "Optional. Stating your Dutch and English level, ideally on the CEFR scale, is often useful."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Include only if relevant to the role."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic CVs list publications, teaching and grants in more detail."
+  },
+  "rules": [
+    {
+      "key": "concise",
+      "title": "Be direct and concise",
+      "guidance": "Keep descriptions brief and specific; a factual tone is generally preferred over self-promotion.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "language_levels",
+      "title": "State language levels",
+      "guidance": "State your Dutch and English levels clearly, ideally using the CEFR scale (A1 to C2).",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "reverse_chronological",
+      "title": "Reverse chronological order",
+      "guidance": "List recent experience first with clear month and year dates.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "hobbies",
+      "title": "Interests are optional",
+      "guidance": "A short interests line is sometimes included in the Netherlands, but keep it brief and relevant.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are optional",
+      "guidance": "Photo, date of birth and nationality are your choice. Never include religion.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

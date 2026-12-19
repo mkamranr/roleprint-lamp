@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Keep line endings exactly as shipped, so library files are never rewritten.
+* text=auto eol=lf
+vendor/** -text
+*.png binary
+*.webp binary
+*.ttf binary
+*.pdf binary

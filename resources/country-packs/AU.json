@@ -1,0 +1,130 @@
+{
+  "code": "AU",
+  "name": "Australia",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "Resume",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One to two pages.",
+    "mid": "Two to three pages is common.",
+    "senior": "Three to four pages can be acceptable for senior roles, but keep it focused.",
+    "note": "Australian resumes are often a little longer than US ones; relevance matters more than length."
+  },
+  "section_order": [
+    "summary",
+    "skills",
+    "experience",
+    "education",
+    "certifications",
+    "projects",
+    "volunteering",
+    "awards",
+    "languages",
+    "publications"
+  ],
+  "section_labels": {
+    "summary": "Career Summary",
+    "experience": "Employment History",
+    "skills": "Key Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Licences and Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "discouraged",
+    "explanation": "Photos are generally not expected on Australian resumes, except in some modelling, acting or similar roles."
+  },
+  "personal_details": {
+    "avoid": [
+      "date_of_birth",
+      "age",
+      "marital_status",
+      "photo",
+      "nationality",
+      "religion",
+      "gender",
+      "place_of_birth",
+      "number_of_children"
+    ],
+    "optional": [
+      "work_authorization",
+      "visa_status",
+      "driving_licence",
+      "notice_period"
+    ],
+    "explanation": "Australian resumes usually omit date of birth, age, marital status, photo and similar details. Anti-discrimination law covers many of these characteristics."
+  },
+  "optional_fields": [
+    {
+      "key": "work_authorization",
+      "label": "Work rights",
+      "guidance": "Optional. A short line such as 'Australian citizen' or 'Permanent resident' can help, as employers often check work rights."
+    },
+    {
+      "key": "visa_status",
+      "label": "Visa status",
+      "guidance": "Optional. If you hold a visa, you may state its type and any work conditions briefly."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driver's licence",
+      "guidance": "Optional. Include if the role involves driving or travel."
+    },
+    {
+      "key": "notice_period",
+      "label": "Availability",
+      "guidance": "Optional. Some applicants note their availability or notice period."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic CVs list publications, grants, teaching and supervision in more detail."
+  },
+  "rules": [
+    {
+      "key": "selection_criteria",
+      "title": "Address selection criteria",
+      "guidance": "Government and some other roles ask you to respond to selection criteria separately; follow the instructions exactly.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "work_rights",
+      "title": "Show work rights",
+      "guidance": "Stating your work rights briefly can help, since many employers ask about them early.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "achievements",
+      "title": "Show achievements",
+      "guidance": "Use clear bullets with outcomes, using figures you can verify.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "referees",
+      "title": "Referees",
+      "guidance": "Two referees are commonly requested; you can list them or note 'Referees available on request'.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_info",
+      "title": "Leave out personal details",
+      "guidance": "Avoid age, photo, marital status and similar details that are not related to the job.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

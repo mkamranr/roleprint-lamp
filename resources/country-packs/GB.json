@@ -1,0 +1,137 @@
+{
+  "code": "GB",
+  "name": "United Kingdom",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One to two pages; one page is often enough for school leavers and graduates.",
+    "mid": "Two pages is the common expectation.",
+    "senior": "Two pages is typical; up to three can be acceptable for very senior or specialist roles.",
+    "note": "Focus on the last 10 to 15 years in detail and summarise earlier roles briefly."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "certifications",
+    "projects",
+    "languages",
+    "volunteering",
+    "awards",
+    "publications"
+  ],
+  "section_labels": {
+    "summary": "Profile",
+    "experience": "Work Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Qualifications and Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "discouraged",
+    "explanation": "Photos are not expected on most UK CVs and many employers prefer not to receive them. Exceptions may apply in some creative or performing roles."
+  },
+  "personal_details": {
+    "avoid": [
+      "date_of_birth",
+      "age",
+      "marital_status",
+      "photo",
+      "nationality",
+      "religion",
+      "gender",
+      "place_of_birth",
+      "number_of_children"
+    ],
+    "optional": [
+      "work_authorization",
+      "visa_status",
+      "driving_licence",
+      "notice_period"
+    ],
+    "explanation": "UK CVs usually omit date of birth, age, marital status, nationality, photo and similar details. Equality law protects several of these characteristics, and they are rarely relevant to the role."
+  },
+  "optional_fields": [
+    {
+      "key": "work_authorization",
+      "label": "Right to work",
+      "guidance": "Optional. A brief statement such as 'Full right to work in the UK' can help, especially if your history is mostly overseas."
+    },
+    {
+      "key": "visa_status",
+      "label": "Visa status",
+      "guidance": "Optional. If you hold or will need a visa, you may state it briefly; you are not obliged to explain more on the CV."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Include only if the role involves driving or the advert asks for it, e.g. 'Full UK driving licence'."
+    },
+    {
+      "key": "notice_period",
+      "label": "Notice period",
+      "guidance": "Optional. Some candidates note availability, e.g. 'Notice period: one month'; it is often discussed later instead."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic CVs are usually longer and list publications, research funding, teaching and conferences in full."
+  },
+  "rules": [
+    {
+      "key": "personal_statement",
+      "title": "Write a short profile",
+      "guidance": "A brief profile of three to four lines at the top can summarise your experience and what you are looking for.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "uk_spelling",
+      "title": "Use UK spelling",
+      "guidance": "Use British English spelling (e.g. 'organised', 'programme' for non-software contexts) for UK applications.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "evidence",
+      "title": "Evidence your achievements",
+      "guidance": "Use concise bullets that show impact, using figures only where you can verify them.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "no_references",
+      "title": "References",
+      "guidance": "Referee details are rarely needed on the CV itself; 'References available on request' is optional.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_info",
+      "title": "Leave out personal details",
+      "guidance": "Avoid date of birth, photo, marital status and similar details unless an employer specifically asks.",
+      "severity": "warning",
+      "applies_to": "all"
+    },
+    {
+      "key": "gaps",
+      "title": "Explain gaps briefly",
+      "guidance": "If you have significant career gaps, a short neutral line (e.g. career break, study, caring) is usually enough.",
+      "severity": "info",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

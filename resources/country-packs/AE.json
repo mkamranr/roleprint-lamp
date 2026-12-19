@@ -1,0 +1,137 @@
+{
+  "code": "AE",
+  "name": "United Arab Emirates",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One to two pages.",
+    "mid": "Two pages is common.",
+    "senior": "Two to three pages can be acceptable for senior roles.",
+    "note": "Recruiters review many international applications, so keep the first page clear and focused."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "skills",
+    "education",
+    "certifications",
+    "languages",
+    "projects",
+    "awards",
+    "volunteering",
+    "publications"
+  ],
+  "section_labels": {
+    "summary": "Professional Summary",
+    "experience": "Professional Experience",
+    "skills": "Key Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "optional",
+    "explanation": "A professional photo is commonly included on CVs in the region but is not required. Whether to include one is your decision; follow any instructions in the job posting."
+  },
+  "personal_details": {
+    "avoid": [
+      "religion",
+      "marital_status",
+      "number_of_children",
+      "place_of_birth"
+    ],
+    "optional": [
+      "nationality",
+      "visa_status",
+      "photo",
+      "date_of_birth",
+      "driving_licence",
+      "notice_period"
+    ],
+    "explanation": "Some CVs in the region include more personal details, such as nationality, photo or visa status. These are optional and your choice. Religion, marital status and family details are not needed to assess your suitability."
+  },
+  "optional_fields": [
+    {
+      "key": "nationality",
+      "label": "Nationality",
+      "guidance": "Optional. Commonly included in the region, but you decide whether to share it."
+    },
+    {
+      "key": "visa_status",
+      "label": "Visa status",
+      "guidance": "Optional. Many applicants note their current visa type or whether they are already in the UAE, as it can affect availability."
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "guidance": "Optional. If included, use a recent, professional head-and-shoulders photo."
+    },
+    {
+      "key": "date_of_birth",
+      "label": "Date of birth",
+      "guidance": "Optional. Sometimes included in the region, but not needed for most applications. You decide."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Mention a UAE driving licence if the role involves travel or driving."
+    },
+    {
+      "key": "notice_period",
+      "label": "Notice period",
+      "guidance": "Optional. Availability or notice period is often useful to recruiters in the region."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic and research roles usually expect a longer CV listing publications, research and teaching."
+  },
+  "rules": [
+    {
+      "key": "location_visa",
+      "title": "State your location",
+      "guidance": "Recruiters often check whether you are in the country and available. A clear location and, if you wish, visa status can help.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "international_clarity",
+      "title": "Explain overseas employers",
+      "guidance": "If previous employers may be unfamiliar locally, add a brief note on their size or sector.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "languages",
+      "title": "List languages",
+      "guidance": "Arabic and English are both widely valued; list languages you can work in and your level.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "achievements",
+      "title": "Focus on achievements",
+      "guidance": "Show results and scope (team size, budgets, regions) where you can, using figures you can verify.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are your choice",
+      "guidance": "Include optional personal details only if you are comfortable doing so. Do not include religion or family details.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

@@ -1,0 +1,8 @@
+# If the host forces the whole application into the web root, this redirects
+# everything to public/ and blocks direct access to code, config and storage.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|config|database|resources|routes|storage|vendor|bin|cron|tests|docs)(/|$) - [F,L]
+    RewriteRule ^\.env - [F,L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

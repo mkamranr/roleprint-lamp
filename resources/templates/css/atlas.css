@@ -1,0 +1,24 @@
+/* Atlas: navy (accent) and orange (second accent); dates in a left column beside a timeline. */
+.tpl-atlas .name { font-size: 27pt; font-weight: 700; color: __ACCENT__; text-transform: uppercase; letter-spacing: .005em; }
+.tpl-atlas .headline { font-size: 12.5pt; font-weight: 600; color: __ACCENT2__; margin-top: 2pt; }
+.tpl-atlas .contact { color: #1f2937; font-weight: 600; font-size: 9pt; margin-top: 7pt; }
+.tpl-atlas .contact-item { margin-right: 8pt; }
+.tpl-atlas .section { margin-top: calc(11pt * __SCALE__); }
+.tpl-atlas .section-title { font-size: 13pt; font-weight: 700; color: __ACCENT__; letter-spacing: .01em; border-bottom: none; padding-bottom: 0; margin-bottom: 7pt; }
+.tpl-atlas .summary { color: #374151; }
+/* Date column: 46mm; the timeline runs down the left edge of the details. */
+.tpl-atlas .entry-dated { position: relative; padding-left: 52mm; margin-bottom: 0; }
+.tpl-atlas .ed-when { position: absolute; left: 0; top: 0; width: 44mm; }
+.tpl-atlas .ed-date { font-weight: 700; color: __ACCENT__; font-size: 9.6pt; }
+.tpl-atlas .ed-place { color: #374151; font-size: 8.8pt; margin-top: 3pt; }
+.tpl-atlas .ed-body { position: relative; border-left: 1px solid #b8bec8; padding: 0 0 calc(7pt * __SCALE__) 7mm; min-height: 28pt; }
+.tpl-atlas .entry-dated .tl-dot { position: absolute; left: -3.3pt; top: 3.5pt; width: 6pt; height: 6pt; border-radius: 3pt; background: #111827; }
+.tpl-atlas .entry-title { font-size: 11pt; font-weight: 400; color: __ACCENT__; }
+.tpl-atlas .entry-sub { color: #374151; }
+.tpl-atlas .entry-org { font-size: 10pt; font-weight: 700; color: __ACCENT2__; margin-top: 1pt; }
+.tpl-atlas .bullets { padding-left: 11pt; color: #374151; }
+.tpl-atlas .entry-desc { color: #374151; }
+.tpl-atlas .skill-line { color: #374151; }
+.tpl-atlas .grid-title { font-size: 10pt; color: __ACCENT__; }
+.tpl-atlas .lang-name { font-weight: 400; color: __ACCENT__; font-size: 10pt; }
+.tpl-atlas .lang-level { text-align: right; color: #374151; }

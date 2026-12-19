@@ -1,0 +1,4 @@
+.tpl-modern-classic .name { font-size: 25pt; letter-spacing: -.01em; }
+.tpl-modern-classic .headline { color: #334155; }
+.tpl-modern-classic .section-title { background: __ACCENT_SOFT__; color: __ACCENT__; border-bottom: none; padding: 3pt 6pt; text-transform: none; letter-spacing: 0; font-size: 11pt; }
+.tpl-modern-classic .entry-title { color: __ACCENT__; }

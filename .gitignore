@@ -1,0 +1,18 @@
+# vendor/ is committed on purpose: shared hosting needs no Composer. Only production
+# packages are included; run `composer install` locally to add the test tools.
+
+# Secrets and local settings
+/.env
+
+# Runtime data (each storage folder keeps its own .gitignore)
+/storage/*.sqlite
+/storage/*.sqlite-*
+/storage/backups/
+/storage/installed.lock
+/storage/install-code.txt
+
+# Build output and caches
+/dist/
+/node_modules/
+.phpunit.result.cache
+/.phpunit.cache/

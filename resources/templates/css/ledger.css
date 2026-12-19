@@ -1,0 +1,15 @@
+/* Ledger: bold uppercase name, thin rules, dense two-column body. */
+.tpl-ledger body, .tpl-ledger { font-size: calc(8.9pt * __SCALE__); }
+.tpl-ledger .header { border-bottom: 1px solid #111827; padding-bottom: 6pt; margin-bottom: 2pt; }
+.tpl-ledger .name { font-size: 20pt; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #111827; }
+.tpl-ledger .headline { font-size: 10pt; font-weight: 600; color: #374151; margin-top: 2pt; }
+.tpl-ledger .contact { font-size: 8.4pt; color: #374151; margin-top: 5pt; }
+.tpl-ledger .contact .sep { color: #9ca3af; }
+.tpl-ledger .section-title { font-size: 10pt; color: #111827; border-bottom: 1.2px solid __ACCENT__; padding-bottom: 2pt; margin-bottom: 5pt; letter-spacing: .04em; }
+.tpl-ledger .cols { margin-top: 2pt; }
+.tpl-ledger .main { margin-right: 62mm; }
+.tpl-ledger .side-right { width: 55mm; }
+.tpl-ledger .entry-title { font-size: 9.4pt; }
+.tpl-ledger .side-right .skill-list li { margin-bottom: 1.5pt; }
+.tpl-ledger .side-right .entry-head td { display: block; text-align: left; padding-left: 0; }
+.tpl-ledger .side-right .entry { margin-bottom: 5pt; }

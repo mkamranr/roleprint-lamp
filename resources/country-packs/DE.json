@@ -1,0 +1,150 @@
+{
+  "code": "DE",
+  "name": "Germany",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "m/Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One to two pages.",
+    "mid": "Two pages is common.",
+    "senior": "Two to three pages can be acceptable for senior roles.",
+    "note": "German applications often include a cover letter and supporting certificates; the CV itself is usually concise and factual."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages",
+    "certifications",
+    "projects",
+    "publications",
+    "awards",
+    "volunteering"
+  ],
+  "section_labels": {
+    "summary": "Profile",
+    "experience": "Professional Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications and Training",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "optional",
+    "explanation": "Photos have traditionally been common on German CVs, but they are optional. Under the General Equal Treatment Act (AGG) many employers do not ask for them. You decide."
+  },
+  "personal_details": {
+    "avoid": [
+      "religion",
+      "marital_status",
+      "number_of_children",
+      "gender"
+    ],
+    "optional": [
+      "photo",
+      "date_of_birth",
+      "nationality",
+      "work_authorization",
+      "language_level",
+      "driving_licence",
+      "notice_period"
+    ],
+    "explanation": "German CVs traditionally included more personal details, but anti-discrimination law (AGG) means employers should not base decisions on them, and many no longer expect them. Treat photo and date of birth as your choice."
+  },
+  "optional_fields": [
+    {
+      "key": "photo",
+      "label": "Photo",
+      "guidance": "Optional. If included, use a recent professional photo. Many applications today are submitted without one."
+    },
+    {
+      "key": "date_of_birth",
+      "label": "Date of birth",
+      "guidance": "Optional. Traditionally common, but not required; many applicants now leave it out."
+    },
+    {
+      "key": "nationality",
+      "label": "Nationality",
+      "guidance": "Optional. Some applicants include it; it is not required."
+    },
+    {
+      "key": "work_authorization",
+      "label": "Work permit",
+      "guidance": "Optional. If you are from outside the EU, a brief note on your work or residence permit can help."
+    },
+    {
+      "key": "language_level",
+      "label": "Language proficiency",
+      "guidance": "Optional. Stating your German level, ideally on the CEFR scale (e.g. B2), is often useful."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Include only if relevant to the role."
+    },
+    {
+      "key": "notice_period",
+      "label": "Notice period",
+      "guidance": "Optional. Notice periods in Germany can be long; some applicants mention availability."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic CVs list publications, teaching, grants and conference contributions in more detail."
+  },
+  "rules": [
+    {
+      "key": "reverse_chronological",
+      "title": "Reverse chronological order",
+      "guidance": "List your most recent role first, with clear month and year dates (e.g. 03/2021 to 06/2024).",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "no_gaps",
+      "title": "Account for gaps",
+      "guidance": "German employers often look closely at timelines; briefly explain significant gaps (e.g. study, parental leave, travel).",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "language_levels",
+      "title": "State language levels",
+      "guidance": "Give language levels using the CEFR scale (A1 to C2) where possible, especially for German.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "factual_tone",
+      "title": "Keep it factual",
+      "guidance": "A concise, factual style is generally preferred over promotional language.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "certificates",
+      "title": "Supporting documents",
+      "guidance": "Employers may request references (Arbeitszeugnisse) and certificates; follow the posting's instructions.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are optional",
+      "guidance": "Photo, date of birth and similar details are optional. Never include religion.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

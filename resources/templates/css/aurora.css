@@ -1,0 +1,22 @@
+/* Aurora: soft colour wash (painted on every PDF page by Exporter), serif headings, right-hand panel. */
+.tpl-aurora .name { font-size: 32pt; font-weight: 600; color: #111111; line-height: 1.05; }
+.tpl-aurora .headline { font-family: 'RP Serif', 'DejaVu Serif', Georgia, serif; font-size: 13.5pt; font-weight: 400; color: #111111; margin-top: 4pt; }
+.tpl-aurora .split-r { padding-top: 6pt; }
+.tpl-aurora .contact-row { font-weight: 600; color: #111111; font-size: 9.2pt; margin-bottom: 4pt; }
+.tpl-aurora .contact-row .ico { margin-left: 4pt; }
+.tpl-aurora .header-summary { font-size: 9.8pt; color: #1f2937; margin-top: 12pt; margin-right: 22mm; }
+.tpl-aurora .section-title { font-weight: 400; color: __ACCENT__; font-size: 13pt; border-bottom: none; letter-spacing: .01em; padding-bottom: 0; margin-bottom: 7pt; }
+.tpl-aurora .section { margin-top: 13pt; }
+.tpl-aurora .cols { margin-top: 10pt; }
+.tpl-aurora .main { margin-right: 64mm; }
+.tpl-aurora .side-right { width: 55mm; }
+.tpl-aurora .main .section:first-child, .tpl-aurora .side-right .section:first-child { margin-top: 0; }
+.tpl-aurora .eh-line { font-size: 11pt; }
+.tpl-aurora .entry-title { font-size: 11pt; color: #111111; }
+.tpl-aurora .entry-org-inline { font-weight: 400; color: #111111; }
+.tpl-aurora .entry-meta { font-size: 9.2pt; margin: 2pt 0 2pt 0; }
+.tpl-aurora .entry { margin-bottom: 9pt; }
+.tpl-aurora .side-right .skill-list li { font-size: 9.4pt; }
+.tpl-aurora .side-right .entry-head td { display: block; text-align: left; padding-left: 0; }
+.tpl-aurora .side-right .entry-title { font-size: 10pt; }
+.mode-preview.tpl-aurora .page { background: linear-gradient(180deg, #f3effd 0%, #fcf7f4 100%); }

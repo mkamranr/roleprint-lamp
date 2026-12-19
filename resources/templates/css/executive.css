@@ -1,0 +1,7 @@
+.tpl-executive .header { text-align: center; padding-bottom: 6pt; border-bottom: 1px solid #0b1a3d; }
+.tpl-executive .name { font-size: 21pt; letter-spacing: .04em; text-transform: uppercase; }
+.tpl-executive .headline { color: #334155; font-weight: 500; }
+.tpl-executive .section { margin-top: calc(9pt * __SCALE__); }
+.tpl-executive .section-title { text-align: center; border-bottom: none; letter-spacing: .14em; font-size: 9.8pt; color: __ACCENT__; }
+.tpl-executive body, .tpl-executive { font-size: calc(9.2pt * __SCALE__); }
+.tpl-executive .entry { margin-bottom: calc(5pt * __SCALE__); }

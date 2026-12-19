@@ -1,0 +1,75 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Core\App;
+use App\Core\Database;
+use App\Core\Migrator;
+use App\Services\DemoSeeder;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+App::boot(dirname(__DIR__));
+
+$cmd = $argv[1] ?? 'help';
+$out = fn (string $s) => fwrite(STDOUT, $s . PHP_EOL);
+
+switch ($cmd) {
+    case 'migrate':
+        $ran = Migrator::run($out);
+        $out($ran ? 'Done.' : 'Nothing to migrate.');
+        break;
+    case 'key:generate':
+        $key = 'base64:' . base64_encode(random_bytes(32));
+        $env = dirname(__DIR__) . '/.env';
+        if (is_file($env)) {
+            $contents = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $key, (string) file_get_contents($env));
+            file_put_contents($env, $contents);
+            $out('APP_KEY written to .env');
+        } else {
+            $out($key);
+        }
+        break;
+    case 'seed:demo':
+        $id = DemoSeeder::createUser();
+        DemoSeeder::seedProfile($id);
+        $out('Demo user: demo@roleprint.test / demo-password-123');
+        break;
+    case 'user:admin':
+        $email = $argv[2] ?? null;
+        if (!$email) {
+            $out('Usage: php bin/console user:admin you@example.com');
+            exit(1);
+        }
+        $n = Database::execute("UPDATE users SET role = 'admin' WHERE email = ?", [strtolower($email)]);
+        $out($n ? "$email is now an administrator." : 'User not found.');
+        break;
+    case 'backup:create':
+        $name = \App\Services\BackupService::create('manual');
+        $out('Backup written: storage/backups/' . $name);
+        break;
+    case 'backup:restore':
+        $file = $argv[2] ?? '';
+        $path = is_file($file) ? $file : (\App\Services\BackupService::path(basename($file)) ?? '');
+        if ($path === '') {
+            $out('Usage: php bin/console backup:restore storage/backups/roleprint-backup-....zip --force');
+            exit(1);
+        }
+        $m = \App\Services\BackupService::inspect($path);
+        $out("Backup from {$m['created_at']} (version {$m['version']}, " . array_sum($m['tables']) . " rows, {$m['files']} files).");
+        if (!in_array('--force', $argv, true)) {
+            $out('This REPLACES all current data. Re-run with --force to continue.');
+            exit(1);
+        }
+        $safety = \App\Services\BackupService::create('prerestore');
+        $out("Safety backup of current data: storage/backups/$safety");
+        $r = \App\Services\BackupService::restore($path);
+        \App\Core\Audit::log('backup.restored', null, null, ['backup' => basename($path), 'rows' => array_sum($r['tables']), 'files' => $r['files']]);
+        $out('Restored ' . array_sum($r['tables']) . " rows and {$r['files']} files.");
+        break;
+    case 'cleanup':
+        require dirname(__DIR__) . '/cron/run.php';
+        break;
+    default:
+        $out("Roleprint console\n  migrate         Run database migrations\n  key:generate    Generate APP_KEY\n  seed:demo       Create a demo user with a synthetic profile\n  user:admin EMAIL  Grant administrator role\n  cleanup         Run scheduled cleanup (expired uploads, tokens, rate limits) and the daily backup\n  backup:create   Write a backup to storage/backups\n  backup:restore FILE --force  Replace all data with a backup (a safety backup is made first)");
+}

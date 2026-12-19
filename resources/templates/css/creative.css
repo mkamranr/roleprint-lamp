@@ -1,0 +1,17 @@
+/* Sidebar layout without tables so Dompdf can paginate the main column.
+   PDF: page has no left margin; a fixed tinted strip repeats on every page. */
+@page { margin: 15mm 16mm 15mm 0; }
+.tpl-creative .side-bg { display: none; } /* PDF: the strip is painted on every page by Exporter::pdf */
+.tpl-creative .side { position: absolute; left: 0; top: 0; width: 44mm; padding: 0 9mm 0 11mm; box-sizing: content-box; }
+.tpl-creative .main { margin-left: 71mm; }
+.tpl-creative .name { font-size: 19pt; color: __ACCENT__; }
+.tpl-creative .headline { color: #0b1a3d; font-size: 10.5pt; margin-bottom: 8pt; }
+.tpl-creative .side-contact p { font-size: 8.4pt; color: #334155; margin-bottom: 2pt; word-wrap: break-word; }
+.tpl-creative .side .section-title { border-bottom-color: __ACCENT__; font-size: 9.4pt; }
+.tpl-creative .side .skill-line { font-size: 8.8pt; }
+.tpl-creative .side .entry-head td { display: block; text-align: left; padding-left: 0; }
+.tpl-creative .main .section:first-child { margin-top: 0; }
+.tpl-creative .section-title { color: __ACCENT__; }
+.mode-preview.tpl-creative .page { position: relative; padding: 15mm 16mm 15mm 0; overflow: hidden; }
+.mode-preview.tpl-creative .side-bg { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 64mm; height: auto; background: __ACCENT_SOFT__; }
+.mode-preview.tpl-creative .side { top: 15mm; }

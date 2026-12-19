@@ -1,0 +1,3220 @@
+[
+  {
+    "name": "Python",
+    "aliases": [
+      "python3"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Java",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "JavaScript",
+    "aliases": [
+      "js",
+      "ecmascript"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "TypeScript",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "C",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "C++",
+    "aliases": [
+      "cpp"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "C#",
+    "aliases": [
+      "csharp",
+      "c sharp"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Go",
+    "aliases": [
+      "golang"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Rust",
+    "aliases": [
+      "rustlang"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Kotlin",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Swift",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Ruby",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "PHP",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Scala",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "R",
+    "aliases": [
+      "r programming",
+      "rstats"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Perl",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Bash",
+    "aliases": [
+      "shell scripting",
+      "bash scripting"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "PowerShell",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "MATLAB",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Dart",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Objective-C",
+    "aliases": [
+      "objective c"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Elixir",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Haskell",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Lua",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "VBA",
+    "aliases": [
+      "visual basic for applications",
+      "excel vba"
+    ],
+    "family": "programming-languages"
+  },
+  {
+    "name": "COBOL",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Julia",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "Solidity",
+    "aliases": [],
+    "family": "programming-languages"
+  },
+  {
+    "name": "React",
+    "aliases": [
+      "react.js",
+      "reactjs"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Angular",
+    "aliases": [
+      "angularjs",
+      "angular.js"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Vue.js",
+    "aliases": [
+      "vuejs",
+      "vue"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Next.js",
+    "aliases": [
+      "nextjs"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Svelte",
+    "aliases": [
+      "sveltekit"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "HTML",
+    "aliases": [
+      "html5"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "CSS",
+    "aliases": [
+      "css3"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Sass",
+    "aliases": [
+      "scss"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Tailwind CSS",
+    "aliases": [
+      "tailwind",
+      "tailwindcss"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Bootstrap",
+    "aliases": [],
+    "family": "web-frontend"
+  },
+  {
+    "name": "jQuery",
+    "aliases": [],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Redux",
+    "aliases": [],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Webpack",
+    "aliases": [],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Vite",
+    "aliases": [],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Web Accessibility",
+    "aliases": [
+      "wcag",
+      "a11y"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Responsive Web Design",
+    "aliases": [
+      "responsive design"
+    ],
+    "family": "web-frontend"
+  },
+  {
+    "name": "Node.js",
+    "aliases": [
+      "nodejs"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "Express.js",
+    "aliases": [
+      "expressjs"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "Django",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "Flask",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "FastAPI",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "Spring Boot",
+    "aliases": [
+      "spring framework"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "Laravel",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "Symfony",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "Ruby on Rails",
+    "aliases": [
+      "ror"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "ASP.NET",
+    "aliases": [
+      "asp.net core",
+      "asp.net mvc"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": ".NET",
+    "aliases": [
+      "dotnet",
+      ".net core",
+      ".net framework"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "REST APIs",
+    "aliases": [
+      "rest api",
+      "restful apis",
+      "restful"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "GraphQL",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "gRPC",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "Microservices",
+    "aliases": [
+      "microservice architecture",
+      "microservices architecture"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "WordPress",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "Nginx",
+    "aliases": [],
+    "family": "web-backend"
+  },
+  {
+    "name": "API Design",
+    "aliases": [
+      "api development"
+    ],
+    "family": "web-backend"
+  },
+  {
+    "name": "SQL",
+    "aliases": [
+      "structured query language"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "MySQL",
+    "aliases": [],
+    "family": "databases"
+  },
+  {
+    "name": "PostgreSQL",
+    "aliases": [
+      "postgres"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "Microsoft SQL Server",
+    "aliases": [
+      "sql server",
+      "mssql",
+      "t-sql",
+      "tsql"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "Oracle Database",
+    "aliases": [
+      "oracle db",
+      "pl/sql",
+      "plsql"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "MongoDB",
+    "aliases": [
+      "mongo"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "Redis",
+    "aliases": [],
+    "family": "databases"
+  },
+  {
+    "name": "Elasticsearch",
+    "aliases": [
+      "elastic search"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "Apache Cassandra",
+    "aliases": [
+      "cassandra"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "Amazon DynamoDB",
+    "aliases": [
+      "dynamodb"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "SQLite",
+    "aliases": [],
+    "family": "databases"
+  },
+  {
+    "name": "NoSQL",
+    "aliases": [],
+    "family": "databases"
+  },
+  {
+    "name": "Neo4j",
+    "aliases": [],
+    "family": "databases"
+  },
+  {
+    "name": "Database Administration",
+    "aliases": [
+      "dba"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "Database Design",
+    "aliases": [
+      "schema design"
+    ],
+    "family": "databases"
+  },
+  {
+    "name": "AWS",
+    "aliases": [
+      "amazon web services"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Azure",
+    "aliases": [
+      "microsoft azure"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "GCP",
+    "aliases": [
+      "google cloud platform",
+      "google cloud"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "AWS Lambda",
+    "aliases": [],
+    "family": "cloud"
+  },
+  {
+    "name": "Amazon S3",
+    "aliases": [
+      "aws s3"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Amazon EC2",
+    "aliases": [
+      "aws ec2",
+      "ec2"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Serverless",
+    "aliases": [
+      "serverless architecture"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Cloud Architecture",
+    "aliases": [
+      "cloud solutions architecture"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Cloud Migration",
+    "aliases": [],
+    "family": "cloud"
+  },
+  {
+    "name": "Oracle Cloud Infrastructure",
+    "aliases": [
+      "oci",
+      "oracle cloud"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Azure DevOps",
+    "aliases": [
+      "azure pipelines"
+    ],
+    "family": "cloud"
+  },
+  {
+    "name": "Docker",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Kubernetes",
+    "aliases": [
+      "k8s"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Terraform",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Ansible",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Jenkins",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "GitHub Actions",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "GitLab CI",
+    "aliases": [
+      "gitlab ci/cd"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "CI/CD",
+    "aliases": [
+      "continuous integration",
+      "continuous delivery",
+      "continuous deployment"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Git",
+    "aliases": [
+      "github",
+      "gitlab"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Linux",
+    "aliases": [
+      "unix"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Helm",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Prometheus",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Grafana",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Infrastructure as Code",
+    "aliases": [
+      "iac"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Site Reliability Engineering",
+    "aliases": [
+      "sre"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Observability",
+    "aliases": [
+      "monitoring and alerting"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "Argo CD",
+    "aliases": [
+      "argocd"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "OpenShift",
+    "aliases": [
+      "red hat openshift"
+    ],
+    "family": "devops"
+  },
+  {
+    "name": "DevOps",
+    "aliases": [],
+    "family": "devops"
+  },
+  {
+    "name": "Data Science",
+    "aliases": [],
+    "family": "data-science"
+  },
+  {
+    "name": "Statistics",
+    "aliases": [
+      "statistical analysis",
+      "statistical modelling",
+      "statistical modeling"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Pandas",
+    "aliases": [],
+    "family": "data-science"
+  },
+  {
+    "name": "NumPy",
+    "aliases": [],
+    "family": "data-science"
+  },
+  {
+    "name": "SciPy",
+    "aliases": [],
+    "family": "data-science"
+  },
+  {
+    "name": "Jupyter",
+    "aliases": [
+      "jupyter notebook",
+      "jupyter notebooks"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "A/B Testing",
+    "aliases": [
+      "ab testing",
+      "split testing"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Regression Analysis",
+    "aliases": [
+      "linear regression"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Time Series Analysis",
+    "aliases": [
+      "time series forecasting"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Data Visualization",
+    "aliases": [
+      "data visualisation",
+      "dataviz"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Predictive Modeling",
+    "aliases": [
+      "predictive modelling",
+      "predictive analytics"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Hypothesis Testing",
+    "aliases": [],
+    "family": "data-science"
+  },
+  {
+    "name": "Experimental Design",
+    "aliases": [
+      "design of experiments"
+    ],
+    "family": "data-science"
+  },
+  {
+    "name": "Machine Learning",
+    "aliases": [
+      "ml"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Deep Learning",
+    "aliases": [
+      "neural networks"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Natural Language Processing",
+    "aliases": [
+      "nlp"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Computer Vision",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "PyTorch",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "TensorFlow",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Keras",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "scikit-learn",
+    "aliases": [
+      "sklearn",
+      "scikit learn"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "MLOps",
+    "aliases": [
+      "ml ops",
+      "machine learning operations"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Large Language Models",
+    "aliases": [
+      "llm",
+      "llms"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Generative AI",
+    "aliases": [
+      "genai",
+      "gen ai"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Prompt Engineering",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Hugging Face",
+    "aliases": [
+      "huggingface"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Reinforcement Learning",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "XGBoost",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "MLflow",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Retrieval-Augmented Generation",
+    "aliases": [
+      "retrieval augmented generation"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "LangChain",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Artificial Intelligence",
+    "aliases": [
+      "ai"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Feature Engineering",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "OpenCV",
+    "aliases": [],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Recommender Systems",
+    "aliases": [
+      "recommendation systems"
+    ],
+    "family": "machine-learning"
+  },
+  {
+    "name": "Apache Spark",
+    "aliases": [
+      "pyspark"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Hadoop",
+    "aliases": [
+      "apache hadoop"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Apache Kafka",
+    "aliases": [
+      "kafka"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Apache Airflow",
+    "aliases": [
+      "airflow"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "ETL",
+    "aliases": [
+      "etl pipelines",
+      "extract transform load"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "dbt",
+    "aliases": [
+      "data build tool"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Snowflake",
+    "aliases": [],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Databricks",
+    "aliases": [],
+    "family": "data-engineering"
+  },
+  {
+    "name": "BigQuery",
+    "aliases": [
+      "google bigquery"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Amazon Redshift",
+    "aliases": [
+      "redshift"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Data Warehousing",
+    "aliases": [
+      "data warehouse"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Data Pipelines",
+    "aliases": [
+      "data pipeline"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Data Modeling",
+    "aliases": [
+      "data modelling"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Azure Data Factory",
+    "aliases": [
+      "adf"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Data Governance",
+    "aliases": [],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Data Quality",
+    "aliases": [
+      "data quality management"
+    ],
+    "family": "data-engineering"
+  },
+  {
+    "name": "Power BI",
+    "aliases": [
+      "powerbi",
+      "microsoft power bi"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Tableau",
+    "aliases": [],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Looker",
+    "aliases": [
+      "looker studio"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Qlik",
+    "aliases": [
+      "qlikview",
+      "qlik sense"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Google Analytics",
+    "aliases": [
+      "ga4"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Data Analysis",
+    "aliases": [
+      "data analytics"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Business Intelligence",
+    "aliases": [],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "SAS",
+    "aliases": [
+      "sas programming"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "SPSS",
+    "aliases": [
+      "ibm spss"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "DAX",
+    "aliases": [],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "KPI Reporting",
+    "aliases": [
+      "kpi tracking",
+      "kpi dashboards"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Dashboard Development",
+    "aliases": [
+      "dashboarding"
+    ],
+    "family": "analytics-bi"
+  },
+  {
+    "name": "Cybersecurity",
+    "aliases": [
+      "cyber security",
+      "information security",
+      "infosec"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "Penetration Testing",
+    "aliases": [
+      "pen testing",
+      "pentesting",
+      "ethical hacking"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "SIEM",
+    "aliases": [
+      "security information and event management"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "Network Security",
+    "aliases": [],
+    "family": "security"
+  },
+  {
+    "name": "Identity and Access Management",
+    "aliases": [
+      "iam"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "Vulnerability Management",
+    "aliases": [
+      "vulnerability assessment"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "ISO 27001",
+    "aliases": [
+      "iso/iec 27001"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "Incident Response",
+    "aliases": [],
+    "family": "security"
+  },
+  {
+    "name": "Cloud Security",
+    "aliases": [],
+    "family": "security"
+  },
+  {
+    "name": "SOC 2",
+    "aliases": [
+      "soc2"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "OWASP",
+    "aliases": [
+      "owasp top 10"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "Threat Modeling",
+    "aliases": [
+      "threat modelling"
+    ],
+    "family": "security"
+  },
+  {
+    "name": "Splunk",
+    "aliases": [],
+    "family": "security"
+  },
+  {
+    "name": "TCP/IP",
+    "aliases": [],
+    "family": "networking"
+  },
+  {
+    "name": "Network Administration",
+    "aliases": [
+      "network management"
+    ],
+    "family": "networking"
+  },
+  {
+    "name": "Cisco Networking",
+    "aliases": [
+      "cisco ios",
+      "ccna",
+      "ccnp"
+    ],
+    "family": "networking"
+  },
+  {
+    "name": "Firewalls",
+    "aliases": [
+      "firewall management"
+    ],
+    "family": "networking"
+  },
+  {
+    "name": "VPN",
+    "aliases": [
+      "virtual private network"
+    ],
+    "family": "networking"
+  },
+  {
+    "name": "IT Support",
+    "aliases": [
+      "technical support",
+      "desktop support"
+    ],
+    "family": "it-support"
+  },
+  {
+    "name": "Active Directory",
+    "aliases": [],
+    "family": "it-support"
+  },
+  {
+    "name": "ITIL",
+    "aliases": [],
+    "family": "it-support"
+  },
+  {
+    "name": "Windows Server",
+    "aliases": [],
+    "family": "it-support"
+  },
+  {
+    "name": "ServiceNow",
+    "aliases": [],
+    "family": "it-support"
+  },
+  {
+    "name": "Troubleshooting",
+    "aliases": [],
+    "family": "it-support"
+  },
+  {
+    "name": "VMware",
+    "aliases": [
+      "vsphere"
+    ],
+    "family": "it-support"
+  },
+  {
+    "name": "Virtualization",
+    "aliases": [
+      "virtualisation"
+    ],
+    "family": "it-support"
+  },
+  {
+    "name": "Help Desk",
+    "aliases": [
+      "helpdesk",
+      "service desk"
+    ],
+    "family": "it-support"
+  },
+  {
+    "name": "Microsoft 365 Administration",
+    "aliases": [
+      "office 365 administration",
+      "m365 administration"
+    ],
+    "family": "it-support"
+  },
+  {
+    "name": "Android Development",
+    "aliases": [
+      "android"
+    ],
+    "family": "mobile"
+  },
+  {
+    "name": "iOS Development",
+    "aliases": [
+      "ios"
+    ],
+    "family": "mobile"
+  },
+  {
+    "name": "React Native",
+    "aliases": [],
+    "family": "mobile"
+  },
+  {
+    "name": "Flutter",
+    "aliases": [],
+    "family": "mobile"
+  },
+  {
+    "name": "SwiftUI",
+    "aliases": [],
+    "family": "mobile"
+  },
+  {
+    "name": "Xamarin",
+    "aliases": [],
+    "family": "mobile"
+  },
+  {
+    "name": "Mobile App Development",
+    "aliases": [
+      "mobile development"
+    ],
+    "family": "mobile"
+  },
+  {
+    "name": "Software Testing",
+    "aliases": [
+      "qa testing",
+      "quality assurance testing"
+    ],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Test Automation",
+    "aliases": [
+      "automated testing",
+      "automation testing"
+    ],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Selenium",
+    "aliases": [
+      "selenium webdriver"
+    ],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Cypress",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Playwright",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Jest",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "JUnit",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "pytest",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Unit Testing",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Manual Testing",
+    "aliases": [],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Performance Testing",
+    "aliases": [
+      "load testing"
+    ],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Test-Driven Development",
+    "aliases": [
+      "tdd"
+    ],
+    "family": "testing-qa"
+  },
+  {
+    "name": "API Testing",
+    "aliases": [
+      "postman"
+    ],
+    "family": "testing-qa"
+  },
+  {
+    "name": "Object-Oriented Programming",
+    "aliases": [
+      "oop",
+      "object oriented programming"
+    ],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Data Structures and Algorithms",
+    "aliases": [
+      "dsa",
+      "algorithms"
+    ],
+    "family": "software-engineering"
+  },
+  {
+    "name": "System Design",
+    "aliases": [],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Software Architecture",
+    "aliases": [],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Design Patterns",
+    "aliases": [],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Code Review",
+    "aliases": [
+      "code reviews"
+    ],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Software Development Life Cycle",
+    "aliases": [
+      "sdlc"
+    ],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Version Control",
+    "aliases": [],
+    "family": "software-engineering"
+  },
+  {
+    "name": "Project Management",
+    "aliases": [],
+    "family": "project-management"
+  },
+  {
+    "name": "PMP",
+    "aliases": [
+      "project management professional"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "PRINCE2",
+    "aliases": [],
+    "family": "project-management"
+  },
+  {
+    "name": "Risk Management",
+    "aliases": [],
+    "family": "project-management"
+  },
+  {
+    "name": "Microsoft Project",
+    "aliases": [
+      "ms project"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "Jira",
+    "aliases": [],
+    "family": "project-management"
+  },
+  {
+    "name": "Asana",
+    "aliases": [],
+    "family": "project-management"
+  },
+  {
+    "name": "Stakeholder Management",
+    "aliases": [
+      "stakeholder engagement"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "Change Management",
+    "aliases": [],
+    "family": "project-management"
+  },
+  {
+    "name": "Programme Management",
+    "aliases": [
+      "program management"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "Resource Planning",
+    "aliases": [
+      "resource allocation"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "Project Planning",
+    "aliases": [
+      "project scheduling"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "Budget Management",
+    "aliases": [
+      "budget control"
+    ],
+    "family": "project-management"
+  },
+  {
+    "name": "Agile",
+    "aliases": [
+      "agile methodology",
+      "agile methodologies"
+    ],
+    "family": "agile"
+  },
+  {
+    "name": "Scrum",
+    "aliases": [],
+    "family": "agile"
+  },
+  {
+    "name": "Kanban",
+    "aliases": [],
+    "family": "agile"
+  },
+  {
+    "name": "SAFe",
+    "aliases": [
+      "scaled agile framework"
+    ],
+    "family": "agile"
+  },
+  {
+    "name": "Certified ScrumMaster",
+    "aliases": [
+      "csm",
+      "scrum master"
+    ],
+    "family": "agile"
+  },
+  {
+    "name": "Sprint Planning",
+    "aliases": [],
+    "family": "agile"
+  },
+  {
+    "name": "Lean",
+    "aliases": [
+      "lean methodology"
+    ],
+    "family": "agile"
+  },
+  {
+    "name": "Product Management",
+    "aliases": [],
+    "family": "product-management"
+  },
+  {
+    "name": "Product Roadmapping",
+    "aliases": [
+      "product roadmap",
+      "roadmapping"
+    ],
+    "family": "product-management"
+  },
+  {
+    "name": "User Stories",
+    "aliases": [],
+    "family": "product-management"
+  },
+  {
+    "name": "Product Strategy",
+    "aliases": [],
+    "family": "product-management"
+  },
+  {
+    "name": "Go-to-Market Strategy",
+    "aliases": [
+      "go to market",
+      "gtm strategy"
+    ],
+    "family": "product-management"
+  },
+  {
+    "name": "Product Discovery",
+    "aliases": [],
+    "family": "product-management"
+  },
+  {
+    "name": "Product Analytics",
+    "aliases": [
+      "mixpanel",
+      "amplitude"
+    ],
+    "family": "product-management"
+  },
+  {
+    "name": "Business Analysis",
+    "aliases": [],
+    "family": "business-analysis"
+  },
+  {
+    "name": "Requirements Gathering",
+    "aliases": [
+      "requirements analysis",
+      "requirements elicitation"
+    ],
+    "family": "business-analysis"
+  },
+  {
+    "name": "Process Mapping",
+    "aliases": [
+      "business process mapping",
+      "bpmn"
+    ],
+    "family": "business-analysis"
+  },
+  {
+    "name": "Gap Analysis",
+    "aliases": [],
+    "family": "business-analysis"
+  },
+  {
+    "name": "Business Process Improvement",
+    "aliases": [
+      "business process re-engineering",
+      "bpr"
+    ],
+    "family": "business-analysis"
+  },
+  {
+    "name": "UX Design",
+    "aliases": [
+      "user experience design",
+      "ux"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "UI Design",
+    "aliases": [
+      "user interface design"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Figma",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Adobe XD",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Sketch",
+    "aliases": [
+      "sketch app"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "User Research",
+    "aliases": [
+      "ux research"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Wireframing",
+    "aliases": [
+      "wireframes"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Prototyping",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Usability Testing",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Adobe Photoshop",
+    "aliases": [
+      "photoshop"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Adobe Illustrator",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Adobe InDesign",
+    "aliases": [
+      "indesign"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Graphic Design",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Design Systems",
+    "aliases": [],
+    "family": "design-ux"
+  },
+  {
+    "name": "Interaction Design",
+    "aliases": [
+      "ixd"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Video Editing",
+    "aliases": [
+      "adobe premiere pro",
+      "premiere pro"
+    ],
+    "family": "design-ux"
+  },
+  {
+    "name": "Digital Marketing",
+    "aliases": [
+      "online marketing"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "SEO",
+    "aliases": [
+      "search engine optimization",
+      "search engine optimisation"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "SEM",
+    "aliases": [
+      "search engine marketing"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Content Marketing",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Social Media Marketing",
+    "aliases": [
+      "smm"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Email Marketing",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Google Ads",
+    "aliases": [
+      "adwords",
+      "google adwords"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Marketing Automation",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "HubSpot",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Copywriting",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Brand Management",
+    "aliases": [
+      "branding"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Market Research",
+    "aliases": [
+      "market analysis"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Marketing Strategy",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "PPC Advertising",
+    "aliases": [
+      "ppc",
+      "pay-per-click",
+      "pay per click"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Public Relations",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Mailchimp",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Meta Ads",
+    "aliases": [
+      "facebook ads",
+      "meta ads manager"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Content Strategy",
+    "aliases": [],
+    "family": "marketing"
+  },
+  {
+    "name": "Event Management",
+    "aliases": [
+      "event planning"
+    ],
+    "family": "marketing"
+  },
+  {
+    "name": "Business Development",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Account Management",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Lead Generation",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "B2B Sales",
+    "aliases": [
+      "business-to-business sales"
+    ],
+    "family": "sales"
+  },
+  {
+    "name": "Salesforce",
+    "aliases": [
+      "sfdc"
+    ],
+    "family": "sales"
+  },
+  {
+    "name": "CRM",
+    "aliases": [
+      "customer relationship management"
+    ],
+    "family": "sales"
+  },
+  {
+    "name": "Sales Forecasting",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Cold Calling",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Key Account Management",
+    "aliases": [
+      "kam"
+    ],
+    "family": "sales"
+  },
+  {
+    "name": "Pipeline Management",
+    "aliases": [
+      "sales pipeline"
+    ],
+    "family": "sales"
+  },
+  {
+    "name": "Solution Selling",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Consultative Selling",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Retail Sales",
+    "aliases": [],
+    "family": "sales"
+  },
+  {
+    "name": "Financial Analysis",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Financial Modeling",
+    "aliases": [
+      "financial modelling"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Budgeting",
+    "aliases": [
+      "budget preparation"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Forecasting",
+    "aliases": [
+      "financial forecasting"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "IFRS",
+    "aliases": [
+      "international financial reporting standards"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "US GAAP",
+    "aliases": [
+      "gaap"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Accounts Payable",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Accounts Receivable",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Bookkeeping",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Auditing",
+    "aliases": [
+      "external audit"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Internal Audit",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Taxation",
+    "aliases": [
+      "tax compliance"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Financial Reporting",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Variance Analysis",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Cost Accounting",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Management Accounting",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "QuickBooks",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Xero",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "SAP FICO",
+    "aliases": [
+      "sap fi/co",
+      "sap fi co"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "ACCA",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "CPA",
+    "aliases": [
+      "certified public accountant"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "CFA",
+    "aliases": [
+      "chartered financial analyst"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "CIMA",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Treasury Management",
+    "aliases": [
+      "treasury"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Account Reconciliation",
+    "aliases": [
+      "bank reconciliation",
+      "reconciliations"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "VAT",
+    "aliases": [
+      "value added tax"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Valuation",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Due Diligence",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Month-End Close",
+    "aliases": [
+      "month end close",
+      "period-end close"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Cash Flow Management",
+    "aliases": [
+      "cash management"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "FP&A",
+    "aliases": [
+      "financial planning and analysis"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "General Ledger",
+    "aliases": [],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Credit Analysis",
+    "aliases": [
+      "credit risk"
+    ],
+    "family": "finance-accounting"
+  },
+  {
+    "name": "Recruitment",
+    "aliases": [
+      "recruiting",
+      "talent acquisition"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Onboarding",
+    "aliases": [
+      "employee onboarding"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Employee Relations",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "Performance Management",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "Compensation and Benefits",
+    "aliases": [
+      "compensation & benefits",
+      "c&b"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "HRIS",
+    "aliases": [
+      "human resources information system"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Workday",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "Payroll",
+    "aliases": [
+      "payroll processing"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Learning and Development",
+    "aliases": [
+      "l&d"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Talent Management",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "Workforce Planning",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "Succession Planning",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "SAP SuccessFactors",
+    "aliases": [
+      "successfactors"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Interviewing",
+    "aliases": [
+      "competency-based interviewing"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "HR Policy",
+    "aliases": [
+      "hr policies"
+    ],
+    "family": "hr"
+  },
+  {
+    "name": "Employee Engagement",
+    "aliases": [],
+    "family": "hr"
+  },
+  {
+    "name": "Supply Chain Management",
+    "aliases": [
+      "scm"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Procurement",
+    "aliases": [
+      "purchasing"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Logistics",
+    "aliases": [
+      "logistics management"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Inventory Management",
+    "aliases": [
+      "inventory control",
+      "stock control"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Vendor Management",
+    "aliases": [
+      "supplier management",
+      "supplier relationship management"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Demand Planning",
+    "aliases": [],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Lean Manufacturing",
+    "aliases": [],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Six Sigma",
+    "aliases": [
+      "lean six sigma"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Operations Management",
+    "aliases": [],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Warehouse Management",
+    "aliases": [
+      "warehousing"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Process Improvement",
+    "aliases": [
+      "continuous improvement"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Quality Management",
+    "aliases": [
+      "qms",
+      "quality management systems"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "ISO 9001",
+    "aliases": [],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Contract Management",
+    "aliases": [],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Strategic Sourcing",
+    "aliases": [
+      "category management"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "S&OP",
+    "aliases": [
+      "sales and operations planning"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Production Planning",
+    "aliases": [],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "Import/Export",
+    "aliases": [
+      "customs compliance"
+    ],
+    "family": "operations-supply-chain"
+  },
+  {
+    "name": "SAP",
+    "aliases": [
+      "sap erp",
+      "sap s/4hana",
+      "s/4hana"
+    ],
+    "family": "erp"
+  },
+  {
+    "name": "SAP MM",
+    "aliases": [
+      "sap materials management"
+    ],
+    "family": "erp"
+  },
+  {
+    "name": "Oracle E-Business Suite",
+    "aliases": [
+      "oracle ebs"
+    ],
+    "family": "erp"
+  },
+  {
+    "name": "Microsoft Dynamics 365",
+    "aliases": [
+      "dynamics 365",
+      "dynamics crm"
+    ],
+    "family": "erp"
+  },
+  {
+    "name": "NetSuite",
+    "aliases": [
+      "oracle netsuite"
+    ],
+    "family": "erp"
+  },
+  {
+    "name": "Occupational Health and Safety",
+    "aliases": [
+      "ohs",
+      "hse",
+      "ehs",
+      "osh"
+    ],
+    "family": "health-safety"
+  },
+  {
+    "name": "NEBOSH",
+    "aliases": [],
+    "family": "health-safety"
+  },
+  {
+    "name": "Risk Assessment",
+    "aliases": [],
+    "family": "health-safety"
+  },
+  {
+    "name": "IOSH",
+    "aliases": [],
+    "family": "health-safety"
+  },
+  {
+    "name": "First Aid",
+    "aliases": [],
+    "family": "health-safety"
+  },
+  {
+    "name": "Nursing",
+    "aliases": [
+      "registered nursing"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Patient Care",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Clinical Research",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Electronic Health Records",
+    "aliases": [
+      "ehr",
+      "emr",
+      "electronic medical records"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Epic EHR",
+    "aliases": [
+      "epic systems"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Phlebotomy",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Basic Life Support",
+    "aliases": [
+      "bls"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Advanced Cardiac Life Support",
+    "aliases": [
+      "acls"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Medication Administration",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Infection Control",
+    "aliases": [
+      "infection prevention"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Clinical Documentation",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Pharmacovigilance",
+    "aliases": [
+      "drug safety"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Good Clinical Practice",
+    "aliases": [
+      "ich-gcp",
+      "ich gcp"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Medical Coding",
+    "aliases": [
+      "icd-10"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Triage",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Wound Care",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Patient Safety",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Critical Care",
+    "aliases": [
+      "intensive care"
+    ],
+    "family": "healthcare"
+  },
+  {
+    "name": "Mental Health Support",
+    "aliases": [],
+    "family": "healthcare"
+  },
+  {
+    "name": "Regulatory Compliance",
+    "aliases": [
+      "compliance management"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "GDPR",
+    "aliases": [
+      "general data protection regulation"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Contract Drafting",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Contract Negotiation",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Legal Research",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Litigation",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Anti-Money Laundering",
+    "aliases": [
+      "aml"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Know Your Customer",
+    "aliases": [
+      "kyc"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Corporate Governance",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Data Protection",
+    "aliases": [
+      "data privacy"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "HIPAA",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Intellectual Property",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Employment Law",
+    "aliases": [
+      "labour law",
+      "labor law"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Policy Development",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Sarbanes-Oxley",
+    "aliases": [
+      "sox compliance",
+      "sarbanes oxley"
+    ],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Legal Drafting",
+    "aliases": [],
+    "family": "legal-compliance"
+  },
+  {
+    "name": "Curriculum Development",
+    "aliases": [
+      "curriculum design"
+    ],
+    "family": "education-training"
+  },
+  {
+    "name": "Lesson Planning",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "Classroom Management",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "Instructional Design",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "E-Learning",
+    "aliases": [
+      "elearning",
+      "online learning"
+    ],
+    "family": "education-training"
+  },
+  {
+    "name": "Training Delivery",
+    "aliases": [
+      "corporate training"
+    ],
+    "family": "education-training"
+  },
+  {
+    "name": "Teaching",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "Special Educational Needs",
+    "aliases": [
+      "sen"
+    ],
+    "family": "education-training"
+  },
+  {
+    "name": "Student Assessment",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "Moodle",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "Learning Management Systems",
+    "aliases": [
+      "lms"
+    ],
+    "family": "education-training"
+  },
+  {
+    "name": "Tutoring",
+    "aliases": [],
+    "family": "education-training"
+  },
+  {
+    "name": "Customer Service",
+    "aliases": [
+      "customer support"
+    ],
+    "family": "customer-service"
+  },
+  {
+    "name": "Customer Success",
+    "aliases": [],
+    "family": "customer-service"
+  },
+  {
+    "name": "Customer Experience",
+    "aliases": [
+      "cx"
+    ],
+    "family": "customer-service"
+  },
+  {
+    "name": "Complaint Handling",
+    "aliases": [
+      "complaint resolution"
+    ],
+    "family": "customer-service"
+  },
+  {
+    "name": "Zendesk",
+    "aliases": [],
+    "family": "customer-service"
+  },
+  {
+    "name": "Client Relationship Management",
+    "aliases": [
+      "client relations"
+    ],
+    "family": "customer-service"
+  },
+  {
+    "name": "Call Centre Operations",
+    "aliases": [
+      "call center operations",
+      "contact centre"
+    ],
+    "family": "customer-service"
+  },
+  {
+    "name": "Microsoft Excel",
+    "aliases": [
+      "ms excel",
+      "advanced excel"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Microsoft Word",
+    "aliases": [
+      "ms word"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Microsoft PowerPoint",
+    "aliases": [
+      "powerpoint",
+      "ms powerpoint"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Microsoft Office",
+    "aliases": [
+      "ms office",
+      "microsoft 365",
+      "office 365"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Google Workspace",
+    "aliases": [
+      "g suite",
+      "google docs",
+      "google sheets"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Pivot Tables",
+    "aliases": [
+      "pivottables"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Confluence",
+    "aliases": [],
+    "family": "office-tools"
+  },
+  {
+    "name": "Trello",
+    "aliases": [],
+    "family": "office-tools"
+  },
+  {
+    "name": "SharePoint",
+    "aliases": [],
+    "family": "office-tools"
+  },
+  {
+    "name": "Microsoft Teams",
+    "aliases": [
+      "ms teams"
+    ],
+    "family": "office-tools"
+  },
+  {
+    "name": "Data Entry",
+    "aliases": [],
+    "family": "office-tools"
+  },
+  {
+    "name": "Team Leadership",
+    "aliases": [
+      "team management",
+      "people management"
+    ],
+    "family": "leadership"
+  },
+  {
+    "name": "Strategic Planning",
+    "aliases": [
+      "strategy development"
+    ],
+    "family": "leadership"
+  },
+  {
+    "name": "Coaching",
+    "aliases": [],
+    "family": "leadership"
+  },
+  {
+    "name": "Mentoring",
+    "aliases": [],
+    "family": "leadership"
+  },
+  {
+    "name": "Decision Making",
+    "aliases": [],
+    "family": "leadership"
+  },
+  {
+    "name": "Cross-functional Collaboration",
+    "aliases": [
+      "cross-functional teams"
+    ],
+    "family": "leadership"
+  },
+  {
+    "name": "Leadership",
+    "aliases": [],
+    "family": "leadership"
+  },
+  {
+    "name": "Conflict Resolution",
+    "aliases": [],
+    "family": "leadership"
+  },
+  {
+    "name": "Delegation",
+    "aliases": [],
+    "family": "leadership"
+  },
+  {
+    "name": "Organizational Development",
+    "aliases": [
+      "organisational development"
+    ],
+    "family": "leadership"
+  },
+  {
+    "name": "Public Speaking",
+    "aliases": [
+      "presentation skills"
+    ],
+    "family": "communication"
+  },
+  {
+    "name": "Written Communication",
+    "aliases": [],
+    "family": "communication"
+  },
+  {
+    "name": "Verbal Communication",
+    "aliases": [],
+    "family": "communication"
+  },
+  {
+    "name": "Negotiation",
+    "aliases": [
+      "negotiation skills"
+    ],
+    "family": "communication"
+  },
+  {
+    "name": "Report Writing",
+    "aliases": [],
+    "family": "communication"
+  },
+  {
+    "name": "Technical Writing",
+    "aliases": [
+      "technical documentation"
+    ],
+    "family": "communication"
+  },
+  {
+    "name": "Facilitation",
+    "aliases": [
+      "workshop facilitation"
+    ],
+    "family": "communication"
+  },
+  {
+    "name": "Interpersonal Skills",
+    "aliases": [],
+    "family": "communication"
+  },
+  {
+    "name": "Business Writing",
+    "aliases": [],
+    "family": "communication"
+  },
+  {
+    "name": "Stakeholder Communication",
+    "aliases": [],
+    "family": "communication"
+  },
+  {
+    "name": "Problem Solving",
+    "aliases": [
+      "problem-solving"
+    ],
+    "family": "core-competencies"
+  },
+  {
+    "name": "Critical Thinking",
+    "aliases": [],
+    "family": "core-competencies"
+  },
+  {
+    "name": "Time Management",
+    "aliases": [],
+    "family": "core-competencies"
+  },
+  {
+    "name": "Attention to Detail",
+    "aliases": [
+      "detail-oriented"
+    ],
+    "family": "core-competencies"
+  },
+  {
+    "name": "Teamwork",
+    "aliases": [
+      "team player"
+    ],
+    "family": "core-competencies"
+  },
+  {
+    "name": "Adaptability",
+    "aliases": [],
+    "family": "core-competencies"
+  },
+  {
+    "name": "Analytical Skills",
+    "aliases": [
+      "analytical thinking"
+    ],
+    "family": "core-competencies"
+  },
+  {
+    "name": "AutoCAD",
+    "aliases": [
+      "autodesk autocad"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Revit",
+    "aliases": [
+      "autodesk revit"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "SolidWorks",
+    "aliases": [],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "BIM",
+    "aliases": [
+      "building information modelling",
+      "building information modeling"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Primavera P6",
+    "aliases": [
+      "primavera"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Quantity Surveying",
+    "aliases": [],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Construction Management",
+    "aliases": [],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Structural Analysis",
+    "aliases": [],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Cost Estimation",
+    "aliases": [
+      "estimating"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Site Supervision",
+    "aliases": [],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "MEP Engineering",
+    "aliases": [
+      "mechanical electrical and plumbing"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "PLC Programming",
+    "aliases": [
+      "plc"
+    ],
+    "family": "engineering-construction"
+  },
+  {
+    "name": "Food Safety",
+    "aliases": [
+      "haccp"
+    ],
+    "family": "hospitality-retail"
+  },
+  {
+    "name": "Hospitality Management",
+    "aliases": [],
+    "family": "hospitality-retail"
+  },
+  {
+    "name": "Visual Merchandising",
+    "aliases": [],
+    "family": "hospitality-retail"
+  },
+  {
+    "name": "Point of Sale Systems",
+    "aliases": [
+      "pos systems"
+    ],
+    "family": "hospitality-retail"
+  },
+  {
+    "name": "English",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Arabic",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "French",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "German",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Dutch",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Hindi",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Spanish",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Mandarin Chinese",
+    "aliases": [
+      "mandarin"
+    ],
+    "family": "languages-human"
+  },
+  {
+    "name": "Urdu",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Portuguese",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Italian",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Japanese",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Russian",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Tamil",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Bengali",
+    "aliases": [
+      "bangla"
+    ],
+    "family": "languages-human"
+  },
+  {
+    "name": "Tagalog",
+    "aliases": [
+      "filipino"
+    ],
+    "family": "languages-human"
+  },
+  {
+    "name": "Malayalam",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Turkish",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Korean",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Telugu",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Polish",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Cantonese",
+    "aliases": [],
+    "family": "languages-human"
+  },
+  {
+    "name": "Persian",
+    "aliases": [
+      "farsi"
+    ],
+    "family": "languages-human"
+  }
+]

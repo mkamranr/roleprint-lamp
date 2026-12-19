@@ -1,0 +1,416 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+/**
+ * Rule-based Job Match engine (spec §2.3, JOB-02..05).
+ *
+ * analyze(): extracts requirements from a job description (dictionary skills with importance,
+ *            years of experience, degree, seniority, responsibilities).
+ * match():   compares them to Career DNA. Every "supported" item cites the profile entry that
+ *            evidences it; nothing is ever inferred from the job description alone.
+ */
+final class JobMatcher
+{
+    private static ?array $dictionary = null;
+
+    private const REQUIRED_HEADINGS = '/^(requirements?|qualifications?|minimum qualifications|basic qualifications|what you(\'| wi)ll need|what we(\'re| are) looking for|you have|must[- ]haves?|essential( criteria| skills)?|key requirements|skills( and| &) experience|about you|who you are)\b/i';
+    private const PREFERRED_HEADINGS = '/^(preferred( qualifications)?|nice[- ]to[- ]haves?|bonus( points)?|desirable( criteria| skills)?|good to have|it would be great if|pluses|additional qualifications)\b/i';
+    private const RESP_HEADINGS = '/^(responsibilities|key responsibilities|what you(\'| wi)ll do|the role|your role|duties|day[- ]to[- ]day|role overview|in this role)\b/i';
+
+    public static function dictionary(): array
+    {
+        if (self::$dictionary === null) {
+            $raw = json_decode((string) file_get_contents(base_path('resources/data/skills.json')), true) ?: [];
+            self::$dictionary = array_map(fn ($s) => [
+                'name' => $s['name'],
+                'family' => $s['family'] ?? 'general',
+                'terms' => array_values(array_unique(array_merge([$s['name']], $s['aliases'] ?? []))),
+            ], $raw);
+        }
+        return self::$dictionary;
+    }
+
+    /** Find dictionary skills in free text. Short names (≤2 chars like "C", "R", "Go") need exact-case matches. */
+    public static function findSkills(string $text): array
+    {
+        $found = [];
+        foreach (self::dictionary() as $skill) {
+            foreach ($skill['terms'] as $term) {
+                if (mb_strlen($term) <= 2 || in_array($term, ['Go', 'Swift', 'Lean', 'Rust', 'Dart', 'Chef', 'Puppet', 'Make'], true)) {
+                    $hit = (bool) preg_match('/(?<![\p{L}\p{N}+#.])' . preg_quote($term, '/') . '(?![\p{L}\p{N}+#])/u', $text);
+                } else {
+                    $hit = TextUtil::containsTerm($text, $term);
+                }
+                if ($hit) {
+                    $found[$skill['name']] = $skill;
+                    break;
+                }
+            }
+        }
+        return $found;
+    }
+
+    public static function analyze(string $description, string $title = ''): array
+    {
+        $lines = preg_split('/\R/u', $description) ?: [];
+        $mode = 'general';
+        $tagged = [];
+        $responsibilities = [];
+        foreach ($lines as $line) {
+            $t = trim(preg_replace('/^\s*([•▪◦●\-\*–·]|\d+[.)])\s*/u', '', $line) ?? '');
+            if ($t === '') {
+                continue;
+            }
+            $heading = rtrim($t, ':');
+            if (mb_strlen($heading) < 60) {
+                if (preg_match(self::REQUIRED_HEADINGS, $heading)) { $mode = 'required'; continue; }
+                if (preg_match(self::PREFERRED_HEADINGS, $heading)) { $mode = 'preferred'; continue; }
+                if (preg_match(self::RESP_HEADINGS, $heading)) { $mode = 'responsibilities'; continue; }
+                if (preg_match('/^(benefits|what we offer|perks|about us|about the company|why join|compensation|how to apply)\b/i', $heading)) { $mode = 'other'; continue; }
+            }
+            $lineMode = $mode;
+            if (preg_match('/\b(nice to have|preferred|is a plus|a plus|bonus|desirable|advantageous|ideally)\b/i', $t)) {
+                $lineMode = 'preferred';
+            } elseif (preg_match('/\b(must|required|essential|mandatory|minimum|at least)\b/i', $t)) {
+                $lineMode = 'required';
+            }
+            if ($mode === 'responsibilities' && count($responsibilities) < 10 && TextUtil::words($t) >= 4) {
+                $responsibilities[] = $t;
+            }
+            $tagged[] = [$t, $lineMode];
+        }
+
+        $skills = [];
+        foreach ($tagged as [$text, $lineMode]) {
+            if ($lineMode === 'other') {
+                continue;
+            }
+            foreach (self::findSkills($text) as $name => $skill) {
+                $importance = match ($lineMode) {
+                    'required' => 'required',
+                    'preferred' => 'preferred',
+                    default => 'mentioned',
+                };
+                $rank = ['required' => 3, 'mentioned' => 2, 'preferred' => 1];
+                if (!isset($skills[$name]) || $rank[$importance] > $rank[$skills[$name]['importance']]) {
+                    $skills[$name] = ['name' => $name, 'family' => $skill['family'], 'terms' => $skill['terms'], 'importance' => $importance, 'context' => str_limit($text, 140)];
+                }
+            }
+        }
+
+        $full = $title . "\n" . $description;
+        $years = null;
+        if (preg_match_all('/(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years?|yrs?)(?:\s+of)?(?:\s+[\w-]+){0,4}?\s+experience/i', $full, $m)) {
+            $years = max(array_map('intval', $m[1]));
+        }
+        $degree = null;
+        if (preg_match('/\b(ph\.?d|doctorate)\b/i', $full)) {
+            $degree = 'doctorate';
+        } elseif (preg_match('/\b(master\'?s?|msc|m\.sc|mba|ma)\b(?=[^.\n]{0,60}\b(degree|in|or)\b)|\bmaster\'?s degree\b/i', $full)) {
+            $degree = 'master';
+        } elseif (preg_match('/\b(bachelor\'?s?|bsc|b\.sc|ba|beng|b\.e\.?|degree)\b/i', $full)) {
+            $degree = 'bachelor';
+        }
+        $seniority = match (true) {
+            (bool) preg_match('/\b(chief|vp|vice president|director|head of)\b/i', $title ?: $full) => 'executive',
+            (bool) preg_match('/\b(principal|staff|lead)\b/i', $title ?: $full) => 'lead',
+            (bool) preg_match('/\bsenior|sr\.?\b/i', $title ?: $full) => 'senior',
+            (bool) preg_match('/\b(junior|jr\.?|graduate|entry[- ]level|intern(ship)?|trainee)\b/i', $title ?: $full) => 'entry',
+            default => 'mid',
+        };
+
+        return [
+            'title' => $title,
+            'skills' => array_values($skills),
+            'years_required' => $years,
+            'degree' => $degree,
+            'seniority' => $seniority,
+            'responsibilities' => $responsibilities,
+            'word_count' => TextUtil::words($description),
+        ];
+    }
+
+    /** Evidence sources from Career DNA, each with a human-readable reference. */
+    public static function evidenceSources(array $dna): array
+    {
+        $sources = [];
+        foreach ($dna['experience'] as $e) {
+            $ref = $e['job_title'] . ' — ' . $e['employer'];
+            $sources[] = ['kind' => 'experience', 'id' => (int) $e['id'], 'ref' => $ref, 'strength' => 'strong', 'text' => $e['job_title'] . "\n" . $e['description'] . "\n" . implode(', ', $e['technologies'])];
+            foreach ($e['bullets'] as $b) {
+                $sources[] = ['kind' => 'bullet', 'id' => (int) $b['id'], 'parent' => (int) $e['id'], 'ref' => $ref, 'strength' => 'strong', 'text' => $b['bullet_text']];
+            }
+        }
+        foreach ($dna['projects'] as $p) {
+            $sources[] = ['kind' => 'project', 'id' => (int) $p['id'], 'ref' => 'Project: ' . $p['name'], 'strength' => 'strong', 'text' => $p['name'] . "\n" . $p['description'] . "\n" . implode(', ', $p['technologies'])];
+        }
+        foreach ($dna['certifications'] as $c) {
+            $sources[] = ['kind' => 'certification', 'id' => (int) $c['id'], 'ref' => 'Certification: ' . $c['name'], 'strength' => 'strong', 'text' => $c['name'] . ' ' . $c['issuer']];
+        }
+        foreach ($dna['education'] as $ed) {
+            $sources[] = ['kind' => 'education', 'id' => (int) $ed['id'], 'ref' => 'Education: ' . trim($ed['qualification'] . ' ' . $ed['field_of_study']), 'strength' => 'strong', 'text' => $ed['qualification'] . ' ' . $ed['field_of_study'] . "\n" . $ed['details']];
+        }
+        foreach ($dna['volunteering'] as $v) {
+            $sources[] = ['kind' => 'volunteering', 'id' => (int) $v['id'], 'ref' => 'Volunteering: ' . $v['role'], 'strength' => 'strong', 'text' => $v['role'] . "\n" . $v['description']];
+        }
+        foreach ($dna['languages'] as $l) {
+            $sources[] = ['kind' => 'language', 'id' => (int) $l['id'], 'ref' => 'Languages: ' . $l['name'] . ($l['level'] ? ' (' . $l['level'] . ')' : ''), 'strength' => 'strong', 'text' => $l['name']];
+        }
+        foreach ($dna['skills'] as $s) {
+            $sources[] = ['kind' => 'skill', 'id' => (int) $s['id'], 'ref' => 'Listed skill: ' . $s['name'], 'strength' => 'listed', 'text' => $s['name']];
+        }
+        $p = $dna['profile'];
+        $sources[] = ['kind' => 'summary', 'id' => (int) $p['id'], 'ref' => 'Summary / headline', 'strength' => 'listed', 'text' => $p['headline'] . "\n" . $p['summary']];
+        return $sources;
+    }
+
+    public static function match(array $analysis, array $dna): array
+    {
+        $sources = self::evidenceSources($dna);
+        $profileFamilies = [];
+        foreach ($sources as $src) {
+            if ($src['strength'] === 'strong') {
+                foreach (self::findSkills($src['text']) as $name => $sk) {
+                    $profileFamilies[$sk['family']][$name] = true;
+                }
+            }
+        }
+
+        $items = [];
+        foreach ($analysis['skills'] as $req) {
+            $evidence = [];
+            $listed = [];
+            foreach ($sources as $src) {
+                foreach ($req['terms'] as $term) {
+                    $hit = mb_strlen($term) <= 2 ? (bool) preg_match('/(?<![\p{L}\p{N}+#.])' . preg_quote($term, '/') . '(?![\p{L}\p{N}+#])/u', $src['text']) : TextUtil::containsTerm($src['text'], $term);
+                    if ($hit) {
+                        if ($src['strength'] === 'strong') {
+                            $evidence[$src['ref'] . '|' . $src['kind']] = ['ref' => $src['ref'], 'kind' => $src['kind'], 'id' => $src['id'], 'excerpt' => str_limit(trim($src['text']), 140)];
+                        } else {
+                            $listed[] = $src['ref'];
+                        }
+                        break;
+                    }
+                }
+            }
+            if ($evidence) {
+                $status = 'supported';
+                $explanation = 'Evidenced in ' . count($evidence) . ' profile ' . (count($evidence) === 1 ? 'entry' : 'entries') . '.';
+            } elseif ($listed) {
+                $status = 'partial';
+                $explanation = 'Mentioned in your profile (' . implode(', ', array_unique($listed)) . ') but not shown in any role, project or certification. Add evidence if you have it.';
+            } else {
+                $related = array_keys(array_diff_key($profileFamilies[$req['family']] ?? [], [$req['name'] => true]));
+                if ($related) {
+                    $status = 'partial';
+                    $explanation = 'Not found directly. Related experience: ' . implode(', ', array_slice($related, 0, 4)) . '. Only mention it if you genuinely have it.';
+                } else {
+                    $status = 'gap';
+                    $explanation = 'Not found in your profile. Do not add it unless you have real experience with it.';
+                }
+            }
+            $items[] = [
+                'requirement' => $req['name'],
+                'type' => 'skill',
+                'importance' => $req['importance'],
+                'status' => $status,
+                'explanation' => $explanation,
+                'evidence' => array_values($evidence),
+                'context' => $req['context'],
+            ];
+        }
+
+        // Years of experience — computed from dated roles with overlaps merged.
+        if ($analysis['years_required']) {
+            $have = self::yearsOfExperience($dna['experience']);
+            $need = (int) $analysis['years_required'];
+            $items[] = [
+                'requirement' => "$need+ years of experience",
+                'type' => 'experience',
+                'importance' => 'required',
+                'status' => $have >= $need ? 'supported' : ($have >= $need * 0.7 ? 'partial' : 'gap'),
+                'explanation' => sprintf('Your dated roles add up to about %s years (overlaps counted once).', rtrim(rtrim(number_format($have, 1), '0'), '.')),
+                'evidence' => [],
+                'context' => '',
+            ];
+        }
+        if ($analysis['degree']) {
+            $levels = ['bachelor' => 1, 'master' => 2, 'doctorate' => 3];
+            $best = 0;
+            $bestRef = null;
+            foreach ($dna['education'] as $ed) {
+                $q = mb_strtolower($ed['qualification'] . ' ' . $ed['field_of_study']);
+                $lvl = match (true) {
+                    (bool) preg_match('/ph\.?d|doctor/', $q) => 3,
+                    (bool) preg_match('/master|msc|m\.sc|mba|\bma\b|meng|mphil/', $q) => 2,
+                    (bool) preg_match('/bachelor|bsc|b\.sc|\bba\b|beng|b\.e|b\.tech|btech|degree|honours/', $q) => 1,
+                    default => 0,
+                };
+                if ($lvl > $best) {
+                    $best = $lvl;
+                    $bestRef = 'Education: ' . trim($ed['qualification'] . ' ' . $ed['field_of_study']);
+                }
+            }
+            $need = $levels[$analysis['degree']];
+            $items[] = [
+                'requirement' => ucfirst($analysis['degree']) . ($analysis['degree'] === 'doctorate' ? '' : "'s degree") . ' (or as stated)',
+                'type' => 'education',
+                'importance' => 'required',
+                'status' => $best >= $need ? 'supported' : ($best > 0 ? 'partial' : 'gap'),
+                'explanation' => $bestRef ? "Highest recognised qualification: $bestRef." : 'No degree-level qualification recognised in your education entries.',
+                'evidence' => $bestRef ? [['ref' => $bestRef, 'kind' => 'education', 'id' => 0, 'excerpt' => '']] : [],
+                'context' => '',
+            ];
+        }
+
+        // Transparent coverage indicator: weights and statuses are shown to the user.
+        $weights = ['required' => 1.0, 'mentioned' => 0.75, 'preferred' => 0.5];
+        $credit = ['supported' => 1.0, 'partial' => 0.5, 'gap' => 0.0];
+        $total = $earned = 0.0;
+        foreach ($items as $it) {
+            $total += $weights[$it['importance']];
+            $earned += $weights[$it['importance']] * $credit[$it['status']];
+        }
+        $score = $total > 0 ? (int) round($earned / $total * 100) : 0;
+
+        $counts = ['supported' => 0, 'partial' => 0, 'gap' => 0];
+        foreach ($items as $it) {
+            $counts[$it['status']]++;
+        }
+
+        return [
+            'items' => $items,
+            'counts' => $counts,
+            'coverage' => $score,
+            'coverage_method' => 'Each identified requirement is weighted (required ×1, mentioned ×0.75, preferred ×0.5) and credited 100% if evidenced in a role, project, certification or education entry, 50% if only listed or related, 0% if not found. It measures content coverage — it does not predict hiring outcomes.',
+            'achievements' => self::recommendAchievements($analysis, $dna),
+            'suggestions' => self::suggestions($items, $analysis, $dna),
+        ];
+    }
+
+    /** Rank existing bullets by how many requirement terms they evidence. */
+    public static function recommendAchievements(array $analysis, array $dna): array
+    {
+        $scored = [];
+        foreach ($dna['experience'] as $e) {
+            foreach ($e['bullets'] as $b) {
+                $score = self::relevance($b['bullet_text'], $analysis);
+                if ($score['score'] > 0) {
+                    $scored[] = ['text' => $b['bullet_text'], 'ref' => $e['job_title'] . ' — ' . $e['employer'], 'terms' => $score['terms'], 'score' => $score['score']];
+                }
+            }
+        }
+        usort($scored, fn ($a, $b) => $b['score'] <=> $a['score']);
+        return array_slice($scored, 0, 6);
+    }
+
+    /** @return array{score: float, terms: string[]} */
+    public static function relevance(string $text, array $analysis): array
+    {
+        $w = ['required' => 1.0, 'mentioned' => 0.75, 'preferred' => 0.5];
+        $score = 0.0;
+        $terms = [];
+        foreach ($analysis['skills'] as $req) {
+            foreach ($req['terms'] as $term) {
+                $hit = mb_strlen($term) <= 2 ? (bool) preg_match('/(?<![\p{L}\p{N}+#.])' . preg_quote($term, '/') . '(?![\p{L}\p{N}+#])/u', $text) : TextUtil::containsTerm($text, $term);
+                if ($hit) {
+                    $score += $w[$req['importance']];
+                    $terms[] = $req['name'];
+                    break;
+                }
+            }
+        }
+        return ['score' => $score, 'terms' => $terms];
+    }
+
+    /** Suggested changes, each with an explanation. Nothing here adds unsupported claims. */
+    private static function suggestions(array $items, array $analysis, array $dna): array
+    {
+        $listedSkills = array_map(fn ($s) => mb_strtolower($s['name']), $dna['skills']);
+        $out = [];
+        $addSkills = [];
+        foreach ($items as $it) {
+            if ($it['type'] === 'skill' && $it['status'] === 'supported' && !in_array(mb_strtolower($it['requirement']), $listedSkills, true)) {
+                $addSkills[] = $it['requirement'];
+            }
+        }
+        if ($addSkills) {
+            $out[] = [
+                'key' => 'add_skills',
+                'title' => 'Add evidenced skills to this version',
+                'detail' => implode(', ', $addSkills),
+                'value' => $addSkills,
+                'why' => 'The job asks for these and your roles or projects already show them, but they are not in your skills list.',
+                'default' => true,
+            ];
+        }
+        $out[] = [
+            'key' => 'reorder',
+            'title' => 'Put the most relevant skills, projects and bullets first',
+            'detail' => 'Chronological order of roles is kept; only ordering within sections changes.',
+            'value' => true,
+            'why' => 'Recruiters scan the top of each section first. Reordering uses only your existing content.',
+            'default' => true,
+        ];
+        if ($analysis['title'] !== '') {
+            $out[] = [
+                'key' => 'headline',
+                'title' => 'Use the target job title as your headline',
+                'detail' => $analysis['title'],
+                'value' => $analysis['title'],
+                'why' => 'A headline that mirrors the role helps a reader connect your profile to the job. Only accept if it honestly describes you.',
+                'default' => false,
+            ];
+        }
+        foreach ($items as $it) {
+            if ($it['type'] === 'skill' && $it['status'] === 'partial' && $it['importance'] !== 'preferred') {
+                $out[] = [
+                    'key' => 'evidence:' . $it['requirement'],
+                    'title' => 'Add evidence for ' . $it['requirement'],
+                    'detail' => $it['explanation'],
+                    'value' => null,
+                    'why' => 'Listing a skill without showing where you used it is weaker evidence. Add a bullet to the relevant role in your Career Profile if it is true.',
+                    'default' => false,
+                    'manual' => true,
+                ];
+            }
+        }
+        return $out;
+    }
+
+    /** Total years across dated roles, merging overlaps. */
+    public static function yearsOfExperience(array $experiences): float
+    {
+        $ranges = [];
+        foreach ($experiences as $e) {
+            if (!$e['start_date']) {
+                continue;
+            }
+            $start = strtotime(substr($e['start_date'], 0, 7) . '-01');
+            $end = $e['is_current'] || !$e['end_date'] ? time() : strtotime(substr($e['end_date'], 0, 7) . '-28');
+            if ($start && $end && $end > $start) {
+                $ranges[] = [$start, $end];
+            }
+        }
+        usort($ranges, fn ($a, $b) => $a[0] <=> $b[0]);
+        $total = 0;
+        $cur = null;
+        foreach ($ranges as $r) {
+            if ($cur && $r[0] <= $cur[1]) {
+                $cur[1] = max($cur[1], $r[1]);
+            } else {
+                if ($cur) {
+                    $total += $cur[1] - $cur[0];
+                }
+                $cur = $r;
+            }
+        }
+        if ($cur) {
+            $total += $cur[1] - $cur[0];
+        }
+        return round($total / (365.25 * 86400), 1);
+    }
+}

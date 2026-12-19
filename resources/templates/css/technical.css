@@ -1,0 +1,4 @@
+.tpl-technical .header { border-left: 4px solid __ACCENT__; padding-left: 10pt; }
+.tpl-technical .section-title { border-bottom: 1px dashed __ACCENT_MID__; color: __ACCENT__; text-transform: none; letter-spacing: 0; font-size: 11pt; }
+.tpl-technical .entry-tags { color: __ACCENT__; }
+.tpl-technical .skill-line strong { color: __ACCENT__; }
