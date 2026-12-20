@@ -36,8 +36,10 @@
         <button class="btn btn-primary" type="submit"><?= $item ? 'Save changes' : 'Add to profile' ?></button>
         <?php if (!$item): ?><button class="btn btn-secondary" type="submit" name="then" value="another">Save &amp; add another</button><?php endif ?>
         <a class="btn btn-ghost" href="<?= url('profile') ?>#<?= e($type) ?>">Cancel</a>
+        <?php if ($item): ?><button class="btn btn-danger-ghost" type="submit" form="delete-item" style="margin-left:auto"><?= icon('trash', 15) ?> Delete <?= e($def['singular']) ?></button><?php endif ?>
     </div>
 </form>
+<?php if ($item): ?><form id="delete-item" method="post" action="<?= url("profile/$type/{$item['id']}/delete") ?>" data-confirm="Delete this <?= e($def['singular']) ?> from your profile? Saved resume versions keep their own copy." hidden><?= csrf_field() ?></form><?php endif ?>
 <aside class="card tinted">
     <h2 class="h-card row" style="gap:8px"><?= icon('lightbulb', 18) ?> Tips</h2>
     <?php if ($type === 'experience'): ?>

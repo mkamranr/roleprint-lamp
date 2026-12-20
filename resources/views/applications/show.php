@@ -1,5 +1,5 @@
 <div class="crumbs"><a href="<?= url('applications') ?>">Applications</a><?= icon('chevron-right', 14) ?><span><?= e($app['company']) ?></span></div>
-<div class="page-head"><div><h1><?= e($app['job_title']) ?></h1><p class="lead"><?= e($app['company']) ?> · <span class="badge badge-info"><?= e($statuses[$app['status']] ?? $app['status']) ?></span></p></div></div>
+<div class="page-head"><div><h1><?= e($app['job_title']) ?></h1><p class="lead"><?= e($app['company']) ?> · <span class="badge badge-info"><?= e($statuses[$app['status']] ?? $app['status']) ?></span><?php if ($jd && !empty($jd['source_url']) && preg_match('#^https?://#i', $jd['source_url'])): ?> · <a class="link" href="<?= e($jd['source_url']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= icon('link', 14) ?> Job posting<span class="sr-only"> (opens in a new tab)</span></a><?php endif ?></p></div></div>
 <div class="grid grid-main">
     <form class="card" method="post" action="<?= url("applications/{$app['id']}") ?>"><?= csrf_field() ?>
         <?php $a = $app; $full = true; include __DIR__ . '/_form.php'; ?>

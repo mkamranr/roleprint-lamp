@@ -65,6 +65,20 @@ final class JobMatcher
                 continue;
             }
             $heading = rtrim($t, ':');
+            // "Nice to have: Purview, Fabric" is a heading with its content on the same line: the content counts,
+            // with that heading's importance for this line only.
+            if (preg_match('/^([^:]{2,60}):\s*(\S.*)$/u', $t, $inline)) {
+                $mode0 = match (true) {
+                    (bool) preg_match(self::REQUIRED_HEADINGS, $inline[1]) => 'required',
+                    (bool) preg_match(self::PREFERRED_HEADINGS, $inline[1]) => 'preferred',
+                    (bool) preg_match('/^(benefits|what we offer|perks|about us|about the company|why join|compensation|how to apply)\b/i', $inline[1]) => 'other',
+                    default => null,
+                };
+                if ($mode0 !== null) {
+                    $tagged[] = [$inline[2], $mode0];
+                    continue;
+                }
+            }
             if (mb_strlen($heading) < 60) {
                 if (preg_match(self::REQUIRED_HEADINGS, $heading)) { $mode = 'required'; continue; }
                 if (preg_match(self::PREFERRED_HEADINGS, $heading)) { $mode = 'preferred'; continue; }
@@ -163,7 +177,7 @@ final class JobMatcher
             $sources[] = ['kind' => 'skill', 'id' => (int) $s['id'], 'ref' => 'Listed skill: ' . $s['name'], 'strength' => 'listed', 'text' => $s['name']];
         }
         $p = $dna['profile'];
-        $sources[] = ['kind' => 'summary', 'id' => (int) $p['id'], 'ref' => 'Summary / headline', 'strength' => 'listed', 'text' => $p['headline'] . "\n" . $p['summary']];
+        $sources[] = ['kind' => 'summary', 'id' => (int) $p['id'], 'ref' => 'Summary / headline', 'strength' => 'mentioned', 'text' => $p['headline'] . "\n" . $p['summary']];
         return $sources;
     }
 
@@ -183,25 +197,34 @@ final class JobMatcher
         foreach ($analysis['skills'] as $req) {
             $evidence = [];
             $listed = [];
+            $mentioned = [];
             foreach ($sources as $src) {
                 foreach ($req['terms'] as $term) {
                     $hit = mb_strlen($term) <= 2 ? (bool) preg_match('/(?<![\p{L}\p{N}+#.])' . preg_quote($term, '/') . '(?![\p{L}\p{N}+#])/u', $src['text']) : TextUtil::containsTerm($src['text'], $term);
                     if ($hit) {
-                        if ($src['strength'] === 'strong') {
-                            $evidence[$src['ref'] . '|' . $src['kind']] = ['ref' => $src['ref'], 'kind' => $src['kind'], 'id' => $src['id'], 'excerpt' => str_limit(trim($src['text']), 140)];
-                        } else {
-                            $listed[] = $src['ref'];
-                        }
+                        $entry = ['ref' => $src['ref'], 'kind' => $src['kind'], 'id' => $src['id'], 'excerpt' => str_limit(trim($src['text']), 140)];
+                        match ($src['strength']) {
+                            'strong' => $evidence[$src['ref'] . '|' . $src['kind']] = $entry,
+                            'listed' => $listed[$src['ref']] = ['excerpt' => ''] + $entry,
+                            default => $mentioned[] = $src['ref'],
+                        };
                         break;
                     }
                 }
             }
+            $isListed = false;
             if ($evidence) {
                 $status = 'supported';
-                $explanation = 'Evidenced in ' . count($evidence) . ' profile ' . (count($evidence) === 1 ? 'entry' : 'entries') . '.';
+                $explanation = 'Evidenced in ' . count($evidence) . ' profile ' . (count($evidence) === 1 ? 'entry' : 'entries') . ($listed ? ' and in your Skills list.' : '.');
             } elseif ($listed) {
+                // A skill in the Skills section is a real match (ATS systems read that section too).
+                $status = 'supported';
+                $isListed = true;
+                $evidence = array_values($listed);
+                $explanation = 'In your Skills list. To make it stronger, show it in a role or project where you used it.';
+            } elseif ($mentioned) {
                 $status = 'partial';
-                $explanation = 'Mentioned in your profile (' . implode(', ', array_unique($listed)) . ') but not shown in any role, project or certification. Add evidence if you have it.';
+                $explanation = 'Mentioned in your summary or headline, but not in your Skills list or any role, project or certification. Add it where you used it, if you have.';
             } else {
                 $related = array_keys(array_diff_key($profileFamilies[$req['family']] ?? [], [$req['name'] => true]));
                 if ($related) {
@@ -217,6 +240,7 @@ final class JobMatcher
                 'type' => 'skill',
                 'importance' => $req['importance'],
                 'status' => $status,
+                'listed' => $isListed,
                 'explanation' => $explanation,
                 'evidence' => array_values($evidence),
                 'context' => $req['context'],
@@ -285,7 +309,7 @@ final class JobMatcher
             'items' => $items,
             'counts' => $counts,
             'coverage' => $score,
-            'coverage_method' => 'Each identified requirement is weighted (required ×1, mentioned ×0.75, preferred ×0.5) and credited 100% if evidenced in a role, project, certification or education entry, 50% if only listed or related, 0% if not found. It measures content coverage — it does not predict hiring outcomes.',
+            'coverage_method' => 'Each identified requirement is weighted (required ×1, mentioned ×0.75, preferred ×0.5) and credited 100% if it is in your Skills list or shown in a role, project, certification or education entry, 50% if only mentioned in your summary or related experience was found, 0% if not found. It measures content coverage — it does not predict hiring outcomes.',
             'achievements' => self::recommendAchievements($analysis, $dna),
             'suggestions' => self::suggestions($items, $analysis, $dna),
         ];
@@ -365,19 +389,7 @@ final class JobMatcher
                 'default' => false,
             ];
         }
-        foreach ($items as $it) {
-            if ($it['type'] === 'skill' && $it['status'] === 'partial' && $it['importance'] !== 'preferred') {
-                $out[] = [
-                    'key' => 'evidence:' . $it['requirement'],
-                    'title' => 'Add evidence for ' . $it['requirement'],
-                    'detail' => $it['explanation'],
-                    'value' => null,
-                    'why' => 'Listing a skill without showing where you used it is weaker evidence. Add a bullet to the relevant role in your Career Profile if it is true.',
-                    'default' => false,
-                    'manual' => true,
-                ];
-            }
-        }
+        // Missing or partial requirements are handled by the "Do you have this experience?" questions.
         return $out;
     }
 

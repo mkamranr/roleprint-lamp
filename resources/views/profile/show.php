@@ -62,14 +62,26 @@ $moveForms = function (string $type, array $r) {
             <p class="muted small mb-0">Nothing here yet.</p>
         <?php elseif (in_array($type, ['skills', 'languages'], true)): ?>
             <div class="chips">
-                <?php foreach ($rows as $r): ?>
-                    <a class="chip <?= ($r['visibility'] ?? 'default') !== 'default' ? 'neutral' : '' ?>" href="<?= url("profile/$type/{$r['id']}/edit") ?>" title="Edit">
-                        <?= e($def['title']($r)) ?><?php if ($def['subtitle']($r)): ?><span class="muted">· <?= e($def['subtitle']($r)) ?></span><?php endif ?>
-                        <?php if ($type === 'skills' && !empty($r['evidence'])): ?><span title="Evidenced in <?= count($r['evidence']) ?> profile entries" style="color:var(--success)"><?= icon('check-circle', 13) ?></span><?php endif ?>
-                    </a>
+                <?php foreach ($rows as $r): $name = (string) $def['title']($r); ?>
+                    <span class="chip chip-edit <?= ($r['visibility'] ?? 'default') !== 'default' ? 'neutral' : '' ?>">
+                        <a href="<?= url("profile/$type/{$r['id']}/edit") ?>" title="Edit <?= e($name) ?>"><?= e($name) ?><?php if ($def['subtitle']($r)): ?><span class="muted"> · <?= e($def['subtitle']($r)) ?></span><?php endif ?></a>
+                        <?php if ($type === 'skills' && !empty($r['evidence'])): ?><span title="Shown in <?= count($r['evidence']) ?> role, project or certification entries" style="color:var(--success)"><?= icon('check-circle', 13) ?></span><?php endif ?>
+                        <form method="post" action="<?= url("profile/$type/{$r['id']}/delete") ?>"><?= csrf_field() ?><button type="submit" class="chip-x" aria-label="Remove <?= e($name) ?>" title="Remove"><?= icon('x', 12) ?></button></form>
+                    </span>
                 <?php endforeach ?>
             </div>
-            <?php if ($type === 'skills'): ?><p class="small muted mt-2 mb-0"><span style="color:var(--success)"><?= icon('check-circle', 13) ?></span> = evidenced in a role, project or certification. Unevidenced skills count as partial matches in Job Match.</p><?php endif ?>
+            <?php if (count($rows) > 1): ?>
+                <details class="mt-2"><summary class="small link">Remove several <?= e(mb_strtolower($def['label'])) ?></summary>
+                    <form method="post" action="<?= url("profile/$type/delete-selected") ?>" data-confirm="Remove the selected <?= e(mb_strtolower($def['label'])) ?> from your profile? Saved resume versions keep their own copy.">
+                        <?= csrf_field() ?>
+                        <div class="pick-grid mt-1">
+                            <?php foreach ($rows as $r): ?><label class="check small"><input type="checkbox" name="ids[]" value="<?= (int) $r['id'] ?>"> <span><?= e($def['title']($r)) ?></span></label><?php endforeach ?>
+                        </div>
+                        <button class="btn btn-danger btn-sm mt-1" type="submit"><?= icon('trash', 14) ?> Remove selected</button>
+                    </form>
+                </details>
+            <?php endif ?>
+            <?php if ($type === 'skills'): ?><p class="small muted mt-2 mb-0"><span style="color:var(--success)"><?= icon('check-circle', 13) ?></span> = also shown in a role, project or certification. Every listed skill counts as a match in Job Match. Click a skill to edit it, or <?= icon('x', 11) ?> to remove it.</p><?php endif ?>
         <?php else: foreach ($rows as $r):
             $dates = $type === 'experience' ? fmt_date_range($r['start_date'], $r['end_date'], (bool) $r['is_current']) : fmt_date_range($r['start_date'] ?? $r['issued_date'] ?? $r['award_date'] ?? $r['pub_date'] ?? null, $r['end_date'] ?? null);
             ?>

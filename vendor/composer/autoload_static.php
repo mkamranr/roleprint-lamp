@@ -5125,6 +5125,7 @@ class ComposerStaticInita5a1b9f2e6cb43d63199ef50015ba3c7
         'App\\Services\\Docx\\Wml' => __DIR__ . '/../..' . '/app/Services/Docx/Wml.php',
         'App\\Services\\ExportValidator' => __DIR__ . '/../..' . '/app/Services/ExportValidator.php',
         'App\\Services\\Exporter' => __DIR__ . '/../..' . '/app/Services/Exporter.php',
+        'App\\Services\\GapAnswers' => __DIR__ . '/../..' . '/app/Services/GapAnswers.php',
         'App\\Services\\JobMatcher' => __DIR__ . '/../..' . '/app/Services/JobMatcher.php',
         'App\\Services\\Maintenance' => __DIR__ . '/../..' . '/app/Services/Maintenance.php',
         'App\\Services\\ProfileRepository' => __DIR__ . '/../..' . '/app/Services/ProfileRepository.php',

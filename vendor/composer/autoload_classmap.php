@@ -4956,6 +4956,7 @@ return array(
     'App\\Services\\Docx\\Wml' => $baseDir . '/app/Services/Docx/Wml.php',
     'App\\Services\\ExportValidator' => $baseDir . '/app/Services/ExportValidator.php',
     'App\\Services\\Exporter' => $baseDir . '/app/Services/Exporter.php',
+    'App\\Services\\GapAnswers' => $baseDir . '/app/Services/GapAnswers.php',
     'App\\Services\\JobMatcher' => $baseDir . '/app/Services/JobMatcher.php',
     'App\\Services\\Maintenance' => $baseDir . '/app/Services/Maintenance.php',
     'App\\Services\\ProfileRepository' => $baseDir . '/app/Services/ProfileRepository.php',

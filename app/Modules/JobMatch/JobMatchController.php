@@ -14,6 +14,7 @@ use App\Core\Validator;
 use App\Modules\Controller;
 use App\Modules\Resume\ResumeController;
 use App\Services\CountryPacks;
+use App\Services\GapAnswers;
 use App\Services\JobMatcher;
 use App\Services\ProfileRepository;
 use App\Services\ResumeBuilder;
@@ -81,8 +82,11 @@ final class JobMatchController extends Controller
     {
         $uid = $this->uid();
         [$report, $jd] = $this->load($uid, (int) $id);
+        $this->rematch($uid, $report, $jd, json_decode($report['analysis_json'], true)['answers'] ?? []); // always against the current profile
+        [$report, $jd] = $this->load($uid, (int) $id);
         $data = json_decode($report['analysis_json'], true);
         $resumes = ResumeRepository::list($uid);
+        $answers = $data['answers'] ?? [];
         return $this->view('jobmatch/show', [
             'title' => 'Match: ' . $jd['job_title'],
             'nav' => 'jobmatch',
@@ -94,7 +98,143 @@ final class JobMatchController extends Controller
             'templates' => Templates::all(),
             'resumes' => $resumes,
             'aiAvailable' => \App\Services\AI\AIService::status($uid)['available'],
+            'questions' => GapAnswers::questions($data['match'], $answers),
+            'places' => GapAnswers::places(ProfileRepository::load($uid)),
+            'answered' => $answers,
+            'resumeAnswers' => $data['resume_answers'] ?? [],
         ]);
+    }
+
+    /**
+     * "Do you have this experience?" answers. A yes adds the skill (and, if the user says where and what,
+     * the tool and an achievement in their own words) to the master profile; the match is then recalculated.
+     */
+    public function answers(Request $request, string $id): Response
+    {
+        $uid = $this->uid();
+        RateLimiter::enforce('jobmatch:' . $uid, 20, 300);
+        [$report, $jd] = $this->load($uid, (int) $id);
+        $data = json_decode($report['analysis_json'], true);
+        $previous = $data['answers'] ?? [];
+        $questions = GapAnswers::questions($data['match'], $previous);
+        $input = array_filter((array) $request->input('answers', []), 'is_array');
+        unset($input['custom']);
+        if ($custom = GapAnswers::custom((array) $request->input('custom', []))) {
+            $questions[] = $custom[0];
+            $input['custom'] = $custom[1];
+        }
+        if ($request->str('save_to') === 'resume') {
+            return $this->answersForResume($uid, $report, $data, $input, $questions);
+        }
+        $result = GapAnswers::apply($uid, $input, $questions);
+        $resumeOnly = $data['resume_answers'] ?? [];
+        foreach ($result['yes'] as $n) {
+            unset($resumeOnly[mb_strtolower($n)]); // now in the profile itself
+            $previous[mb_strtolower($n)] = 'yes';
+        }
+        foreach ($result['no'] as $n) {
+            $previous[mb_strtolower($n)] = 'no';
+        }
+        foreach ($result['no'] as $n) {
+            unset($resumeOnly[mb_strtolower($n)]);
+        }
+        $before = (int) $report['coverage_score'];
+        $after = $this->rematch($uid, $report, $jd, $previous, false, $resumeOnly);
+        Audit::log('jobmatch.answered', 'job_match_report', (int) $report['id'], ['yes' => count($result['yes']), 'no' => count($result['no']), 'skills' => $result['skills'], 'achievements' => $result['bullets']]);
+        if (!$result['yes'] && !$result['no']) {
+            return $this->redirect("/job-match/{$report['id']}#experience-questions")->with('info', 'No answers were selected.');
+        }
+        $parts = [];
+        if ($result['yes']) {
+            $parts[] = 'Saved ' . count($result['yes']) . ' “yes” answer' . (count($result['yes']) > 1 ? 's' : '') . ' to your profile'
+                . ($result['bullets'] ? ' (' . $result['bullets'] . ' new achievement' . ($result['bullets'] > 1 ? 's' : '') . ')' : '');
+        }
+        if ($result['no']) {
+            $parts[] = count($result['no']) . ' marked as not your experience';
+        }
+        $msg = implode('; ', $parts) . ". Coverage $before% → $after%.";
+        if ($result['yes']) {
+            $msg .= ' Tailoring and AI suggestions can now use them.';
+        }
+        return $this->redirect("/job-match/{$report['id']}#experience-questions")->with('success', $msg);
+    }
+
+    /** "Use in this tailored resume only": answers are kept with the report and never written to the profile. */
+    private function answersForResume(int $uid, array $report, array $data, array $input, array $questions): Response
+    {
+        $result = GapAnswers::collect($input, $questions, GapAnswers::places(ProfileRepository::load($uid)));
+        if (!$result['yes'] && !$result['no']) {
+            return $this->redirect("/job-match/{$report['id']}#experience-questions")->with('info', 'No answers were selected.');
+        }
+        $previous = $data['answers'] ?? [];
+        $resumeOnly = $data['resume_answers'] ?? [];
+        foreach ($result['yes'] as $k => $a) {
+            $previous[$k] = 'resume';
+            $resumeOnly[$k] = $a;
+        }
+        foreach ($result['no'] as $name) {
+            $previous[mb_strtolower($name)] = 'no';
+            unset($resumeOnly[mb_strtolower($name)]);
+        }
+        $data['answers'] = $previous;
+        $data['resume_answers'] = $resumeOnly;
+        Database::update('job_match_reports', ['analysis_json' => json_encode($data, JSON_UNESCAPED_UNICODE)], ['id' => $report['id'], 'user_id' => $uid]);
+        Audit::log('jobmatch.answered', 'job_match_report', (int) $report['id'], ['yes' => count($result['yes']), 'no' => count($result['no']), 'resume_only' => true]);
+        $with = (int) JobMatcher::match($data['analysis'], GapAnswers::overlay(ProfileRepository::load($uid), $resumeOnly))['coverage'];
+        $parts = [];
+        if ($result['yes']) {
+            $parts[] = count($result['yes']) . ' “yes” answer' . (count($result['yes']) > 1 ? 's' : '') . ' will be added to the tailored resume you create below — not to your profile';
+        }
+        if ($result['no']) {
+            $parts[] = count($result['no']) . ' marked as not your experience';
+        }
+        return $this->redirect("/job-match/{$report['id']}#tailor")->with('success', implode('; ', $parts) . ". Coverage with these answers: $with% (your profile alone: {$report['coverage_score']}%).");
+    }
+
+    /** Re-reads the job description (with the current skills dictionary) and checks it against the current profile. */
+    public function refresh(Request $request, string $id): Response
+    {
+        $uid = $this->uid();
+        RateLimiter::enforce('jobmatch:' . $uid, 20, 300);
+        [$report, $jd] = $this->load($uid, (int) $id);
+        $data = json_decode($report['analysis_json'], true);
+        $before = (int) $report['coverage_score'];
+        $after = $this->rematch($uid, $report, $jd, $data['answers'] ?? [], true);
+        return $this->redirect("/job-match/{$report['id']}")->with('success', "Match refreshed against your current profile. Coverage $before% → $after%.");
+    }
+
+    /** Deletes a match report. The job description goes too, unless an application or resume still uses it. */
+    public function destroy(Request $request, string $id): Response
+    {
+        $uid = $this->uid();
+        [$report, $jd] = $this->load($uid, (int) $id);
+        Database::transaction(function () use ($uid, $report, $jd) {
+            Database::delete('job_match_reports', ['id' => $report['id'], 'user_id' => $uid]);
+            $used = (int) Database::value('SELECT COUNT(*) FROM applications WHERE user_id = ? AND job_description_id = ?', [$uid, $jd['id']])
+                + (int) Database::value('SELECT COUNT(*) FROM resumes WHERE user_id = ? AND job_description_id = ?', [$uid, $jd['id']])
+                + (int) Database::value('SELECT COUNT(*) FROM job_match_reports WHERE user_id = ? AND job_description_id = ?', [$uid, $jd['id']]);
+            if (!$used) {
+                Database::delete('job_descriptions', ['id' => $jd['id'], 'user_id' => $uid]);
+            }
+        });
+        Audit::log('jobmatch.deleted', 'job_match_report', (int) $report['id']);
+        return $this->redirect('/job-match')->with('success', 'Match report deleted. Tailored resumes and applications made from it were kept.');
+    }
+
+    private function rematch(int $uid, array $report, array $jd, array $answers, bool $reanalyze = false, ?array $resumeOnly = null): int
+    {
+        $data = json_decode($report['analysis_json'], true);
+        $resumeOnly ??= $data['resume_answers'] ?? [];
+        $analysis = $reanalyze ? JobMatcher::analyze($jd['description_text'], $jd['job_title']) : $data['analysis'];
+        $match = JobMatcher::match($analysis, ProfileRepository::load($uid));
+        if (!$reanalyze && $match == ($data['match'] ?? null) && $answers == ($data['answers'] ?? []) && $resumeOnly == ($data['resume_answers'] ?? [])) {
+            return (int) $match['coverage'];
+        }
+        Database::update('job_match_reports', [
+            'analysis_json' => json_encode(['analysis' => $analysis, 'match' => $match, 'answers' => $answers, 'resume_answers' => $resumeOnly], JSON_UNESCAPED_UNICODE),
+            'coverage_score' => $match['coverage'],
+        ], ['id' => $report['id'], 'user_id' => $uid]);
+        return (int) $match['coverage'];
     }
 
     /** JOB-06: create a new tailored version; the master profile is never modified. */
@@ -102,11 +242,18 @@ final class JobMatchController extends Controller
     {
         $uid = $this->uid();
         [$report, $jd] = $this->load($uid, (int) $id);
+        $this->rematch($uid, $report, $jd, json_decode($report['analysis_json'], true)['answers'] ?? []);
+        [$report, $jd] = $this->load($uid, (int) $id);
         $data = json_decode($report['analysis_json'], true);
         $analysis = $data['analysis'];
         $accepted = (array) $request->input('accept', []);
         $template = Templates::find($request->str('template')) ? $request->str('template') : 'meridian';
         $dna = ProfileRepository::load($uid);
+        // Answers the user gave for this resume only: added to this version, never to the profile.
+        $resumeOnly = $request->bool('use_answers') ? ($data['resume_answers'] ?? []) : [];
+        if ($resumeOnly) {
+            $dna = GapAnswers::overlay($dna, $resumeOnly);
+        }
 
         $options = [
             'template' => $template,
@@ -147,6 +294,9 @@ final class JobMatchController extends Controller
             unset($section);
         }
         // AI-04 suggestions the user picked on the report page (their own approved text, like editor input).
+        if ($resumeOnly) {
+            $changes[] = 'Added ' . count($resumeOnly) . ' of your job-match answers to this version only (' . implode(', ', array_map(fn ($a) => $a['requirement'], array_slice(array_values($resumeOnly), 0, 6))) . (count($resumeOnly) > 6 ? ', …' : '') . ')';
+        }
         [$content, $aiApplied] = ResumeBuilder::applyRewrites($content, (array) $request->input('ai_rewrites', []), $request->str('ai_summary'));
         if ($aiApplied) {
             $changes[] = "Applied $aiApplied AI wording suggestion" . ($aiApplied > 1 ? 's' : '') . ' you approved';
@@ -181,7 +331,7 @@ final class JobMatchController extends Controller
         if ($aiApplied) {
             Audit::log('ai.accepted', 'resume', $resumeId, ['action' => 'job_match', 'count' => $aiApplied]);
         }
-        return $this->redirect("/resumes/$resumeId/edit")->with('success', 'Tailored version created. Your master profile was not changed.');
+        return $this->redirect("/resumes/$resumeId/edit")->with('success', 'Tailored version created. Your master profile was not changed.' . ($resumeOnly ? ' Your resume-only answers are in this version; “Refresh from profile” in the editor would remove them.' : ''));
     }
 
     private function load(int $uid, int $id): array

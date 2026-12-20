@@ -191,6 +191,10 @@ TXT;
             throw new AIException('Unknown AI action.', 'bad_action');
         }
         $dna = ProfileRepository::load($uid);
+        if ($action === 'job_match' && !empty($input['resume_answers'])) {
+            // Experience the user confirmed for this tailored resume only (Job Match answers): facts for this request.
+            $dna = \App\Services\GapAnswers::overlay($dna, array_filter((array) $input['resume_answers'], 'is_array'));
+        }
         $p = $dna['profile'];
         $redactor = new Redactor(array_filter([$p['full_name'] ?? '', $p['email'] ?? '', $p['phone'] ?? '', $p['location'] ?? '', $input['contact_name'] ?? '']));
         if ($redactOrgs) {
@@ -253,12 +257,13 @@ TXT;
                 $originals = self::profileOriginals($dna, 6);
                 $extra = "\n\n<match_check>\nApplying for: " . $clip($input['job_title'] ?? '', 160) . ($input['company'] ?? '' ? ' at ' . $clip($input['company'], 160) : '')
                     . "\nAutomatic check — requirements with no evidence in the profile: " . $clip(implode(', ', (array) ($input['gaps'] ?? [])), 600)
-                    . "\nAutomatic check — requirements only partly evidenced: " . $clip(implode(', ', (array) ($input['partial'] ?? [])), 600) . "\n</match_check>";
+                    . "\nAutomatic check — requirements only partly evidenced: " . $clip(implode(', ', (array) ($input['partial'] ?? [])), 600)
+                    . "\nThe person said they have NOT worked with: " . $clip(implode(', ', (array) ($input['declined'] ?? [])) ?: 'none', 600) . "\n</match_check>";
                 $task = "Help tailor the resume of the person in <facts> to the advert in <job_description>.\n"
                     . "1. In \"rewrites\", give up to 6 rewordings of achievement bullets from <facts> (the lines starting with •). Copy the bullet exactly, character for character, into \"original\". Reword it only to make relevant evidence the advert asks for clearer, using the advert's terminology where the bullet already shows that skill. Keep every fact and add none. In \"note\", name the requirement it now addresses.\n"
                     . "2. In \"summary\", write a 2–4 sentence professional summary (no first person) aimed at this role, using only <facts>. Use \"\" if there is not enough to go on.\n"
-                    . "3. In \"advice\", give up to 5 short, honest points about requirements the person has not evidenced (see <match_check>): how they could address each truthfully (add evidence they really have to their profile, mention transferable experience, or be ready to discuss it). Never suggest claiming something they have not done.\n"
-                    . "4. In \"questions\", ask for facts that would strengthen the match.";
+                    . "3. In \"advice\", give up to 5 short, honest points on presenting the experience the person already has for this advert: which roles, projects or achievements in <facts> to put forward, transferable experience that relates to an unevidenced requirement, and anything to be ready to discuss at interview. Do not tell them to learn, study or get certified in things, and never suggest claiming something they have not done.\n"
+                    . "4. In \"questions\", ask up to 4 short yes/no questions, one requirement each, about important requirements in the advert that <facts> does not show and that are not already listed in <match_check> (for example \"Have you deployed services with Kubernetes?\"). The person answers them in the app and their answers are added to their profile. Do not ask about anything they said they have not worked with.";
                 $schema = self::rewriteSchema();
                 $tokens = 2400;
                 break;

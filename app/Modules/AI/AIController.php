@@ -52,9 +52,11 @@ final class AIController extends Controller
         if ($action === 'job_match') {
             $report = Database::first('SELECT * FROM job_match_reports WHERE id = ? AND user_id = ?', [(int) ($in['report_id'] ?? 0), $uid]) ?? throw new HttpException(404);
             $jd = Database::first('SELECT * FROM job_descriptions WHERE id = ? AND user_id = ?', [$report['job_description_id'], $uid]) ?? throw new HttpException(404);
-            $items = json_decode((string) $report['analysis_json'], true)['match']['items'] ?? [];
+            $stored = json_decode((string) $report['analysis_json'], true);
+            $items = $stored['match']['items'] ?? [];
             $by = fn ($status) => array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($i['status'] ?? '') === $status)));
-            $input = ['job_description' => $jd['description_text'], 'job_title' => $jd['job_title'], 'company' => (string) $jd['company'], 'gaps' => $by('gap'), 'partial' => $by('partial'),
+            $declined = array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($stored['answers'][mb_strtolower((string) $i['requirement'])] ?? '') === 'no')));
+            $input = ['job_description' => $jd['description_text'], 'job_title' => $jd['job_title'], 'company' => (string) $jd['company'], 'gaps' => $by('gap'), 'partial' => $by('partial'), 'declined' => $declined, 'resume_answers' => array_values($stored['resume_answers'] ?? []),
                 'spelling' => (\App\Services\CountryPacks::find($jd['country_code'])['spelling'] ?? 'en-US')];
         }
         if ($action === 'country') {

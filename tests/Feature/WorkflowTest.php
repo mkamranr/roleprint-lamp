@@ -53,6 +53,25 @@ final class WorkflowTest extends TestCase
         $this->assertGreaterThan(0, (int) Database::value("SELECT COUNT(*) FROM resume_versions WHERE user_id = ? AND source_type = 'tailored'", [$u['id']]));
     }
 
+    public function test_job_posting_link_is_shown_on_the_report_and_application(): void
+    {
+        $u = $this->user();
+        $job = DemoSeeder::sampleJob();
+        $this->call('POST', '/job-match', ['job_title' => 'AI Engineer', 'company' => 'Example', 'country' => 'NL', 'description' => $job['description_text'], 'source_url' => 'https://jobs.example.com/ai-engineer?id=7&ref=x'], as: $u);
+        $mid = (int) Database::value('SELECT id FROM job_match_reports WHERE user_id = ?', [$u['id']]);
+        $page = $this->call('GET', "/job-match/$mid", as: $u)->body;
+        $this->assertStringContainsString('href="https://jobs.example.com/ai-engineer?id=7&amp;ref=x"', $page);
+        $this->assertStringContainsString('rel="noopener noreferrer nofollow"', $page);
+
+        $this->call('POST', "/job-match/$mid/tailor", ['accept' => [], 'title' => 'T', 'template' => 'meridian', 'create_application' => '1'], as: $u);
+        $aid = (int) Database::value('SELECT id FROM applications WHERE user_id = ?', [$u['id']]);
+        $this->assertStringContainsString('href="https://jobs.example.com/ai-engineer?id=7&amp;ref=x"', $this->call('GET', "/applications/$aid", as: $u)->body);
+
+        // Only http(s) links are accepted.
+        $r = $this->call('POST', '/job-match', ['job_title' => 'X', 'description' => $job['description_text'], 'source_url' => 'javascript:alert(1)'], as: $u);
+        $this->assertSame(1, (int) Database::value('SELECT COUNT(*) FROM job_descriptions WHERE user_id = ?', [$u['id']]));
+    }
+
     public function test_import_txt_requires_confirmation_before_saving(): void
     {
         $u = $this->user('new@example.com', false);

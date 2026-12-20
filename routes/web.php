@@ -58,6 +58,7 @@ $r->group(['auth', 'onboarded'], function (Router $r) {
     $r->get('/profile/{section}/new', [ProfileController::class, 'createItem']);
     $r->post('/profile/{section}', [ProfileController::class, 'storeItem']);
     $r->get('/profile/{section}/{id}/edit', [ProfileController::class, 'editItem']);
+    $r->post('/profile/{section}/delete-selected', [ProfileController::class, 'deleteSelected']); // before {id}: first match wins
     $r->post('/profile/{section}/{id}', [ProfileController::class, 'updateItem']);
     $r->post('/profile/{section}/{id}/delete', [ProfileController::class, 'deleteItem']);
     $r->post('/profile/{section}/{id}/move', [ProfileController::class, 'moveItem']);
@@ -105,6 +106,9 @@ $r->group(['auth', 'onboarded'], function (Router $r) {
     $r->post('/job-match', [JobMatchController::class, 'analyze']);
     $r->get('/job-match/{id}', [JobMatchController::class, 'show']);
     $r->post('/job-match/{id}/tailor', [JobMatchController::class, 'tailor']);
+    $r->post('/job-match/{id}/answers', [JobMatchController::class, 'answers']);
+    $r->post('/job-match/{id}/refresh', [JobMatchController::class, 'refresh']);
+    $r->post('/job-match/{id}/delete', [JobMatchController::class, 'destroy']);
 
     // Applications
     $r->get('/applications', [ApplicationController::class, 'index']);

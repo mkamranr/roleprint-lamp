@@ -145,6 +145,29 @@ final class ProfileController extends Controller
         return $this->redirect('/profile#' . $section)->with('success', ucfirst($def['singular']) . ' removed from your profile. Saved resume versions keep their own copy.');
     }
 
+    /** Removes several items of one section at once (used for skills and languages). */
+    public function deleteSelected(Request $request, string $section): Response
+    {
+        $uid = $this->uid();
+        $def = ProfileSections::get($section);
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('ids', [])), fn ($i) => $i > 0)));
+        if (!$ids) {
+            return $this->redirect('/profile#' . $section)->with('info', 'Nothing was selected.');
+        }
+        $ids = array_slice($ids, 0, 500);
+        $removed = Database::transaction(function () use ($uid, $def, $ids) {
+            $n = 0;
+            foreach ($ids as $id) {
+                $n += Database::delete($def['table'], ['id' => $id, 'user_id' => $uid]) ? 1 : 0; // only the user's own rows
+            }
+            return $n;
+        });
+        ProfileRepository::rebuildSkillEvidence($uid);
+        Audit::log('profile.items_deleted', $section, null, ['count' => $removed]);
+        $label = $removed === 1 ? $def['singular'] : mb_strtolower($def['label']);
+        return $this->redirect('/profile#' . $section)->with('success', "Removed $removed $label from your profile. Saved resume versions keep their own copy.");
+    }
+
     public function moveItem(Request $request, string $section, string $id): Response
     {
         ProfileRepository::move($this->uid(), $section, (int) $id, $request->str('direction') === 'up' ? 'up' : 'down');

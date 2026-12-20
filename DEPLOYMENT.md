@@ -9,7 +9,7 @@ Throughout, `USER` means your cPanel username and `example.com` means your domai
 ## What you need
 
 - A host with **PHP 8.2 or newer** and **MySQL or MariaDB**. Any cPanel host from the last few years qualifies.
-- The file `roleprint-0.5.3.zip` (about 50 MB), or the GitHub repository (see step 2).
+- The file `roleprint-0.5.8.zip` (about 50 MB), or the GitHub repository (see step 2).
 
 ## 1. Set the PHP version and extensions
 
@@ -25,7 +25,7 @@ In cPanel, open **Select PHP Version** (on some hosts it is called **MultiPHP Ma
 ## 2. Upload and extract
 
 1. Open **File Manager** and go to your home folder (`/home/USER`). Do **not** use `public_html`.
-2. Click **Upload** and upload `roleprint-0.5.3.zip`.
+2. Click **Upload** and upload `roleprint-0.5.8.zip`.
 3. Right-click the zip, choose **Extract**, and extract into `/home/USER`. This creates `/home/USER/roleprint`.
 4. Delete the zip.
 
