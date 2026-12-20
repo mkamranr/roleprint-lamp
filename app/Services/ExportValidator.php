@@ -35,7 +35,7 @@ final class ExportValidator
         }
         $positions = [];
         $lines = array_map(fn ($l) => trim(TextUtil::normalize($l)), preg_split('/\R/u', $text) ?: []);
-        $summaryInHeader = (Templates::find((string) ($content['settings']['template'] ?? ''))['summary_in_header'] ?? false) && $format === 'pdf';
+        $summaryInHeader = (Templates::find((string) ($content['settings']['template'] ?? ''))['summary_in_header'] ?? false);
         foreach ($content['sections'] as $s) {
             if ($summaryInHeader && $s['type'] === 'summary') {
                 continue; // shown without a heading, under the name

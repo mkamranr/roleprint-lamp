@@ -43,7 +43,7 @@ final class ResumeRenderer
      * Two-column templates move short list sections into the side column, but only as many as fit
      * beside page 1: the side column cannot continue onto later pages, so the rest stay in the main column.
      */
-    private static function partition(array $content, array $template): array
+    public static function partition(array $content, array $template): array
     {
         $visible = array_values(array_filter($content['sections'], function ($s) {
             if (!$s['visible']) {

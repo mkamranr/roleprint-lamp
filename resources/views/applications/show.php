@@ -16,7 +16,7 @@
             <p class="small mb-0 mt-2" data-ai-unsaved hidden style="color:var(--warning)">Added to the form — click Save to keep it.</p>
             <?php endif ?>
         </div>
-        <?php endif ?>
+        <?php else: include __DIR__ . '/../partials/ai-unavailable.php'; endif ?>
         <?php if ($resume): ?><div class="card"><h3>Resume sent</h3><p class="mb-2"><a href="<?= url("resumes/{$resume['id']}/edit") ?>"><?= e($resume['title']) ?></a></p>
             <div class="row wrap"><a class="btn btn-soft btn-sm" href="<?= url("resumes/{$resume['id']}/export/pdf") ?>"><?= icon('download', 14) ?> PDF</a><a class="btn btn-ghost btn-sm" href="<?= url("resumes/{$resume['id']}/versions") ?>">History</a></div></div><?php endif ?>
         <?php if ($report): ?><div class="card"><h3>Job match</h3><p class="mb-2">Evidence coverage <strong><?= (int) $report['coverage_score'] ?>%</strong><?php if ($match): ?> · <?= count(array_filter($match['items'] ?? [], fn ($i) => $i['status'] === 'gap')) ?> gaps<?php endif ?></p><a class="btn btn-soft btn-sm" href="<?= url("job-match/{$report['id']}") ?>">Open report</a></div><?php endif ?>

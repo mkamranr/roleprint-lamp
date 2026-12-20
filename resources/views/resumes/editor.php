@@ -32,7 +32,7 @@
             <summary class="btn btn-primary btn-sm"><?= icon('download', 15) ?> Export <?= icon('chevron-down', 14) ?></summary>
             <div class="dropdown">
                 <a href="<?= url("resumes/$rid/export/pdf") ?>" data-export><?= icon('file', 15) ?><span>PDF<span class="desc">Text-based, matches the preview</span></span></a>
-                <a href="<?= url("resumes/$rid/export/docx") ?>" data-export><?= icon('file', 15) ?><span>Word (DOCX)<span class="desc">Editable; best when employers request Word</span></span></a>
+                <a href="<?= url("resumes/$rid/export/docx") ?>" data-export><?= icon('file', 15) ?><span>Word (DOCX)<span class="desc">Editable, same design as the PDF; best when employers request Word</span></span></a>
                 <a href="<?= url("resumes/$rid/export/txt") ?>" data-export><?= icon('text', 15) ?><span>Plain text<span class="desc">For pasting into application forms</span></span></a>
                 <a href="<?= url("resumes/$rid/export/pdf", ['ats' => 1]) ?>" data-export data-ats-alt hidden><?= icon('shield', 15) ?><span>PDF — ATS alternative<span class="desc">Same content in a single-column layout</span></span></a>
                 <div class="sep"></div>

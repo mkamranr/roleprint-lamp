@@ -17,7 +17,7 @@
         <label class="check mt-1"><input type="checkbox" data-ai-redact> <span class="small">Replace employer names with placeholders</span></label>
         <div class="ai-chosen mt-1" data-ai-chosen hidden></div>
     </div>
-    <?php endif ?>
+    <?php else: include __DIR__ . '/../partials/ai-unavailable.php'; endif ?>
     <?php if (!$review['changes']): ?><p class="text-2">This resume already follows the main <?= e($pack['name']) ?> conventions we check. Applying will set the target market.</p><?php endif ?>
     <?php foreach ($review['changes'] as $ch): ?>
         <label class="suggestion check" style="display:flex;align-items:flex-start;gap:12px">

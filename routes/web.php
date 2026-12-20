@@ -123,6 +123,7 @@ $r->group(['auth', 'onboarded'], function (Router $r) {
     $r->post('/settings/delete-account', [SettingsController::class, 'deleteAccount']);
     $r->post('/settings/ai', [SettingsController::class, 'updateAi']);
     $r->post('/settings/ai/delete', [SettingsController::class, 'deleteAiKey']);
+    $r->post('/settings/ai/test', [SettingsController::class, 'testAi']);
     $r->get('/ai/status', [AIController::class, 'status']);
     $r->post('/ai/preview', [AIController::class, 'preview']);
     $r->post('/ai/run', [AIController::class, 'run']);
@@ -148,6 +149,7 @@ $r->group(['auth', 'admin'], function (Router $r) {
     $r->get('/admin/country-packs', [AdminController::class, 'countryPacks']);
     $r->get('/admin/ai', [AdminController::class, 'ai']);
     $r->post('/admin/ai', [AdminController::class, 'saveAi']);
+    $r->post('/admin/ai/test', [AdminController::class, 'testAi']);
 });
 
 return $r;

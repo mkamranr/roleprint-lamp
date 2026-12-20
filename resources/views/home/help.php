@@ -49,7 +49,7 @@
 <p>There are sixteen templates. Eleven are single-column and built for online application systems (ATS): Meridian, Executive, Modern Classic, Technical, Graduate, Compact, Banner, Prime, Horizon, Summit and Atlas. Five are more visual and best when a person reads your resume directly: Editorial, Aurora, Ledger, Creative and Contrast. For those, the export menu also offers an ATS-friendly version. You can switch at any time without losing content, and adjust the accent colour, font and spacing.</p>
 <ul>
 <li><b>PDF</b> is best for sending to people. The text is real text, not an image, so it can be searched and read by software.</li>
-<li><b>Word (.docx)</b> is best when a recruiter or portal asks for an editable file.</li>
+<li><b>Word (.docx)</b> is best when a recruiter or portal asks for an editable file. It uses the same template design as the PDF, with the fonts embedded. Google Docs ignores embedded fonts and substitutes its own, so open it in Word or LibreOffice to see the exact design.</li>
 <li><b>Plain text</b> is useful for pasting into online application forms.</li>
 <li>Before each export, the text is checked to make sure nothing went missing.</li>
 </ul>
@@ -72,7 +72,7 @@
 <p>Keep each application with the job ad, the resume version you sent, a cover letter, contacts, notes and dates. Move it through <i>Planned → Applied → Interview → Offer</i> (or <i>Rejected</i>/<i>Archived</i>) on the board. Because the exact resume version is linked, you can always see what an employer received.</p>
 
 <h2 id="ai">AI suggestions (optional)</h2>
-<p>If your site administrator has enabled it, you can turn on AI in <b>Settings → AI assistance</b>. It can suggest clearer wording for a bullet or summary, draft a cover letter from your profile and a job ad, or list likely interview questions. In <b>Job Match Studio</b> it can suggest how to reword your existing achievements for a job, and give honest advice on requirements you haven't shown; in <b>Country Lens</b> it can suggest wording that suits the target country. You tick the suggestions you want, and they are applied only when you create the tailored resume or apply the country changes.</p>
+<p>If your site administrator has enabled it, you can turn on AI in <b>Settings → AI assistance</b> (until then, AI buttons such as <b>Suggest tailoring</b> are replaced by a note saying what is missing). It can suggest clearer wording for a bullet or summary, draft a cover letter from your profile and a job ad, or list likely interview questions. In <b>Job Match Studio</b> it can suggest how to reword your existing achievements for a job, and give honest advice on requirements you haven't shown; in <b>Country Lens</b> it can suggest wording that suits the target country. You tick the suggestions you want, and they are applied only when you create the tailored resume or apply the country changes.</p>
 <ul>
 <li>You always see what will be sent first, and confirm. Contact details are removed, and you can hide employer names.</li>
 <li>Suggestions that add figures or skills not found in your profile are thrown away automatically. Still read each suggestion: it's your name on the resume.</li>

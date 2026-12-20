@@ -9,7 +9,7 @@ Throughout, `USER` means your cPanel username and `example.com` means your domai
 ## What you need
 
 - A host with **PHP 8.2 or newer** and **MySQL or MariaDB**. Any cPanel host from the last few years qualifies.
-- The file `roleprint-0.5.1.zip` (about 50 MB), or the GitHub repository (see step 2).
+- The file `roleprint-0.5.3.zip` (about 50 MB), or the GitHub repository (see step 2).
 
 ## 1. Set the PHP version and extensions
 
@@ -25,7 +25,7 @@ In cPanel, open **Select PHP Version** (on some hosts it is called **MultiPHP Ma
 ## 2. Upload and extract
 
 1. Open **File Manager** and go to your home folder (`/home/USER`). Do **not** use `public_html`.
-2. Click **Upload** and upload `roleprint-0.5.1.zip`.
+2. Click **Upload** and upload `roleprint-0.5.3.zip`.
 3. Right-click the zip, choose **Extract**, and extract into `/home/USER`. This creates `/home/USER/roleprint`.
 4. Delete the zip.
 
@@ -143,9 +143,10 @@ The pages are a careful plain-language starting point that matches what the app 
 
 1. Go to **Admin → AI**.
 2. Choose a provider and paste an API key. Keys are stored encrypted.
-3. Tick both boxes and save.
+3. Choose **Reasoning / thinking**. Leave it on **Automatic** unless you have a reason to change it. For reasoning models (Claude, OpenAI o-series and GPT-5, DeepSeek-R1, Qwen…), set **Timeout** to 120 seconds or more.
+4. Tick both boxes and click **Save & test connection**. The result shows whether the model answered, how long it took, whether it used reasoning, and any settings it had to adjust.
 
-Each user then turns AI on under **Settings → AI assistance**. The host must allow outbound HTTPS. Anthropic needs `api.anthropic.com`, which most hosts allow.
+Each user then turns AI on under **Settings → AI assistance**. Until they do, AI pages (such as Job Match Studio) show a note explaining why the AI suggestions are not available. The host must allow outbound HTTPS. Anthropic needs `api.anthropic.com`, which most hosts allow.
 
 ## Go-live checklist
 

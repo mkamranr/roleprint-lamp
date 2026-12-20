@@ -68,7 +68,7 @@ $matchingSkills = array_map(fn ($i) => $i['requirement'], array_filter($match['i
         <label class="check mt-1"><input type="checkbox" data-ai-redact> <span class="small">Replace employer names with placeholders</span></label>
         <div class="ai-chosen mt-1" data-ai-chosen hidden></div>
     </div>
-    <?php endif ?>
+    <?php else: include __DIR__ . '/../partials/ai-unavailable.php'; endif ?>
         <?php foreach ($match['suggestions'] as $i => $s): ?>
             <div class="suggestion">
                 <?php if (empty($s['manual'])): ?><input type="checkbox" id="sg<?= $i ?>" name="accept[]" value="<?= e($s['key']) ?>" <?= $s['default'] ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:var(--primary);margin-top:2px"><?php else: ?><span style="color:var(--warning)"><?= icon('lightbulb', 18) ?></span><?php endif ?>

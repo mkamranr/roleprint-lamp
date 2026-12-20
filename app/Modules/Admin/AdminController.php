@@ -216,4 +216,18 @@ final class AdminController extends Controller
         Audit::log('admin.ai_settings', null, null, ['feature_enabled' => $on]);
         return $this->redirect('/admin/ai')->with('success', 'AI settings saved.');
     }
+
+    /** Saves the form, then sends one tiny request with the site-wide provider. */
+    public function testAi(Request $request): Response
+    {
+        $this->saveAi($request);
+        $row = \App\Services\AI\AIService::globalSettings();
+        $result = $row ? \App\Services\AI\AIService::test($row) : ['ok' => false, 'message' => 'Choose a provider and enter an API key first.', 'details' => []];
+        if ($row && !$row['is_enabled']) {
+            $result['details'][] = 'Note: “Offer this provider to users” is not ticked, so users cannot use it yet.';
+        }
+        Audit::log('admin.ai_test', null, null, ['ok' => $result['ok']]);
+        \App\Core\Session::flash('ai_test', $result);
+        return $this->redirect('/admin/ai');
+    }
 }

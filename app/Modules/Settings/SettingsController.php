@@ -100,6 +100,24 @@ final class SettingsController extends Controller
         return $this->redirect('/settings#ai')->with('success', 'AI settings saved.');
     }
 
+    /** Saves the user's own provider, then sends one tiny request with it. */
+    public function testAi(Request $request): Response
+    {
+        $uid = $this->uid();
+        if (!config('ai.allow_user_keys') || !\App\Services\AI\AIService::globallyEnabled()) {
+            return $this->redirect('/settings#ai');
+        }
+        $this->updateAi($request);
+        $row = \App\Services\AI\AIService::userSettings($uid);
+        if ($row && !\App\Core\RateLimiter::hit('ai-test:' . $uid, 5, 60)) {
+            $result = ['ok' => false, 'message' => 'Too many tests in a short time. Please wait a minute.', 'details' => []];
+        } else {
+            $result = $row ? \App\Services\AI\AIService::test($row) : ['ok' => false, 'message' => 'Choose a provider and enter an API key first.', 'details' => []];
+        }
+        \App\Core\Session::flash('ai_test', $result);
+        return $this->redirect('/settings#ai');
+    }
+
     public function deleteAiKey(Request $request): Response
     {
         $uid = $this->uid();

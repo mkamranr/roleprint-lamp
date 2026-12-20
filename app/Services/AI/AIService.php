@@ -82,17 +82,20 @@ TXT;
     public static function status(int $uid): array
     {
         if (!self::globallyEnabled()) {
-            return ['available' => false, 'reason' => 'AI assistance is turned off on this site.', 'row' => null, 'scope' => null];
+            return ['available' => false, 'reason' => config('ai.enabled') ? 'AI features are switched off in Admin → AI.' : 'AI assistance is turned off on this site (AI_ENABLED=false in .env).', 'row' => null, 'scope' => null];
         }
         $optedIn = (bool) Database::value('SELECT ai_enabled FROM user_settings WHERE user_id = ?', [$uid]);
         $own = config('ai.allow_user_keys') ? self::userSettings($uid) : null;
         $global = self::globalSettings();
         $row = $own && $own['is_enabled'] ? $own : ($global && $global['is_enabled'] ? $global : null);
         if (!$optedIn) {
-            return ['available' => false, 'reason' => 'AI assistance is off for your account. You can turn it on in Settings.', 'row' => $row, 'scope' => $row ? $row['scope'] : null];
+            return ['available' => false, 'reason' => 'AI assistance is off for your account. Turn it on in Settings → AI assistance.', 'row' => $row, 'scope' => $row ? $row['scope'] : null, 'opt_in' => true];
         }
         if (!$row) {
-            return ['available' => false, 'reason' => 'No AI provider is configured yet.' . (config('ai.allow_user_keys') ? ' You can add your own in Settings.' : ''), 'row' => null, 'scope' => null];
+            $reason = $global && $global['encrypted_api_key'] && !$global['is_enabled']
+                ? 'The site\'s AI provider is saved but not offered to users yet (an administrator can tick “Offer this provider to users” in Admin → AI).'
+                : 'No AI provider is configured yet.';
+            return ['available' => false, 'reason' => $reason . (config('ai.allow_user_keys') ? ' You can also add your own key in Settings.' : ''), 'row' => null, 'scope' => null];
         }
         return ['available' => true, 'reason' => '', 'row' => $row, 'scope' => $row['scope']];
     }
@@ -107,12 +110,58 @@ TXT;
             throw new AIException('The AI provider key is missing or could not be decrypted. Re-enter it in the AI settings.', 'no_key');
         }
         $opts = json_decode((string) $row['settings_json'], true) ?: [];
-        $timeout = max(5, min(120, (int) ($opts['timeout'] ?? config('ai.timeout'))));
+        $timeout = self::timeout($row);
+        $reasoning = Reasoning::normalize($opts['reasoning'] ?? 'auto');
+        // Reasoning models can take longer than PHP's usual 30-second limit on shared hosting.
+        @set_time_limit($timeout * 3 + 30);
         return match ($row['provider']) {
-            'anthropic' => new AnthropicProvider($key, $row['model'] ?: AnthropicProvider::DEFAULT_MODEL, $timeout, $row['base_url'] ?: null),
-            'openai-compatible' => new OpenAICompatibleProvider($row['base_url'] ?: 'https://api.openai.com/v1', $key, (string) $row['model'], $timeout, isset($opts['temperature']) && $opts['temperature'] !== '' ? (float) $opts['temperature'] : null),
+            'anthropic' => new AnthropicProvider($key, $row['model'] ?: AnthropicProvider::DEFAULT_MODEL, $timeout, $row['base_url'] ?: null, reasoning: $reasoning),
+            'openai-compatible' => new OpenAICompatibleProvider($row['base_url'] ?: 'https://api.openai.com/v1', $key, (string) $row['model'], $timeout, isset($opts['temperature']) && $opts['temperature'] !== '' ? (float) $opts['temperature'] : null, reasoning: $reasoning),
             default => throw new AIException('Unknown AI provider.', 'config'),
         };
+    }
+
+    public static function timeout(array $row): int
+    {
+        $opts = json_decode((string) $row['settings_json'], true) ?: [];
+        return max(5, min(300, (int) ($opts['timeout'] ?? config('ai.timeout'))));
+    }
+
+    /**
+     * Sends one tiny request with the saved settings, to check that the key, model and endpoint work.
+     * Not counted against daily limits; nothing from the user's profile is sent.
+     * @return array{ok:bool, message:string, details:list<string>}
+     */
+    public static function test(array $row): array
+    {
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['reply'], 'properties' => ['reply' => ['type' => 'string']]];
+        $started = microtime(true);
+        try {
+            $provider = self::provider($row);
+            $r = $provider->generate('You are a connection test. Respond only with JSON that matches the provided schema.', 'Reply with the word "ready" in the "reply" field.', $schema, 200);
+        } catch (AIException $e) {
+            return ['ok' => false, 'message' => $e->getMessage(), 'details' => ['Model: ' . ($row['model'] ?: '—'), 'Error code: ' . $e->reason]];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'message' => 'The test request failed: ' . mb_substr($e->getMessage(), 0, 200), 'details' => []];
+        }
+        $secs = microtime(true) - $started;
+        $details = [
+            'Model: ' . $r->model,
+            sprintf('Response time: %.1f s', $secs),
+            'Reply: ' . mb_substr(is_string($r->data['reply'] ?? null) ? $r->data['reply'] : json_encode($r->data), 0, 60),
+            'Reasoning / thinking: ' . ($r->reasoned ? 'used by this model' . ($r->reasoningTokens ? " ({$r->reasoningTokens} tokens)" : '') : 'not detected'),
+        ];
+        if ($r->inputTokens !== null) {
+            $details[] = 'Tokens: ' . $r->inputTokens . ' in, ' . (int) $r->outputTokens . ' out';
+        }
+        foreach ($r->notes as $n) {
+            $details[] = 'Adjusted: ' . $n;
+        }
+        $timeout = self::timeout($row);
+        if ($secs > 10 || $r->reasoned) {
+            $details[] = "Tip: real requests are about 10–20× larger than this test. With a slow or reasoning model, keep the timeout well above this time (now {$timeout} s), or lower the Reasoning level.";
+        }
+        return ['ok' => true, 'message' => 'Connection works: the model answered in the expected format.', 'details' => $details];
     }
 
     public static function dailyLimit(?string $scope): int

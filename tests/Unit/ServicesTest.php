@@ -104,10 +104,14 @@ final class ServicesTest extends TestCase
             $bytes = $format === 'pdf' ? Exporter::pdf($content) : Exporter::docx($content);
             $result = ExportValidator::validate($content, $bytes, $format);
             $failed = array_filter($result['checks'], fn ($c) => !$c['ok']);
-            if (\App\Services\Templates::isTwoColumn(\App\Services\Templates::find($template)) && $format === 'pdf') {
-                continue; // Two-column: reading-order warning is expected and shown to the user.
+            if (\App\Services\Templates::isTwoColumn(\App\Services\Templates::find($template))) {
+                // Two columns, in both formats: the reading-order warning is expected and shown to the user.
+                $failed = array_filter($failed, fn ($c) => $c['label'] !== 'Sections are read in the intended order');
             }
-            $this->assertTrue($result['passed'], "$template $format: " . json_encode(array_values($failed)));
+            $this->assertSame([], array_values($failed), "$template $format: " . json_encode(array_values($failed)));
+            if ($format === 'docx') {
+                $this->assertSame([], ExportValidator::docxProblems($bytes), "$template docx");
+            }
         }
     }
 
@@ -133,6 +137,48 @@ final class ServicesTest extends TestCase
         $this->assertStringContainsString('Oil & gas industry’s <core> "R&D" lead, 5 < 10.', $result['text']);
         $this->assertStringContainsString('P&L "owner"', $result['text']);
         $this->assertStringNotContainsString('&amp;', $result['text']);
+    }
+
+    /** The Word file carries the template's design: accent colour, embedded fonts, icons, page size. */
+    public function test_docx_follows_the_template_design(): void
+    {
+        $content = $this->demoContent(['template' => 'summit']);
+        $content['settings']['accent'] = '#12ab34';
+        $content['settings']['page_size'] = 'Letter';
+        $path = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($path, Exporter::docx($content));
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($path) === true);
+        $doc = $zip->getFromName('word/document.xml');
+        $this->assertStringContainsString('<w:color w:val="12AB34"/>', $doc);
+        $this->assertStringContainsString('<w:pgSz w:w="12240" w:h="15840"/>', $doc);
+        $this->assertStringContainsString('<w:embedTrueTypeFonts/>', $zip->getFromName('word/settings.xml'));
+
+        // Embedded fonts de-obfuscate back to the shipped files.
+        preg_match('/w:embedRegular r:id="(\w+)" w:fontKey="(\{[^}]+\})"/', $zip->getFromName('word/fontTable.xml'), $m);
+        $this->assertNotEmpty($m);
+        preg_match('/Id="' . $m[1] . '"[^>]*Target="([^"]+)"/', $zip->getFromName('word/_rels/fontTable.xml.rels'), $t);
+        $font = \App\Services\Docx\Package::obfuscate($zip->getFromName('word/' . $t[1]), $m[2]);
+        $this->assertSame(file_get_contents(base_path('resources/docx/fonts/Inter-400.ttf')), $font);
+
+        // Icons and language dots are valid PNG pictures.
+        $images = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if (str_starts_with($name, 'word/media/')) {
+                $this->assertNotFalse(getimagesizefromstring($zip->getFromName($name)), $name);
+                $images++;
+            }
+        }
+        $this->assertGreaterThan(3, $images);
+        $zip->close();
+
+        file_put_contents($path, Exporter::docx(array_replace_recursive($content, ['settings' => ['font' => 'serif']])));
+        $zip->open($path);
+        $this->assertStringContainsString('w:name="Source Serif 4"', $zip->getFromName('word/fontTable.xml'));
+        $zip->close();
+        unlink($path);
+        $this->assertEqualsWithDelta(55.07, \App\Services\Docx\FontMetrics::width('Hello World', 'Inter', false, 10), 0.01);
     }
 
     /** Two-column side panels cannot continue onto page 2: overflowing sections must move to the main column. */

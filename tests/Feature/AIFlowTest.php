@@ -182,4 +182,45 @@ final class AIFlowTest extends TestCase
         $this->assertGreaterThan($versions, (int) Database::value('SELECT COUNT(*) FROM resume_versions WHERE resume_id = ?', [$rid]));
         $this->assertSame(1, (int) Database::value("SELECT COUNT(*) FROM audit_logs WHERE action = 'ai.accepted'"));
     }
+
+    /** The job-match page says why AI is missing instead of silently hiding it. */
+    public function test_pages_explain_why_ai_is_unavailable(): void
+    {
+        $u = $this->user();
+        Database::insert('ai_provider_settings', ['scope' => 'global', 'user_id' => null, 'provider' => 'anthropic', 'model' => 'claude-opus-5-5', 'encrypted_api_key' => \App\Core\Crypto::encrypt('k'), 'settings_json' => '{}', 'is_enabled' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $job = \App\Services\DemoSeeder::sampleJob();
+        $this->call('POST', '/job-match', ['job_title' => 'Senior AI Engineer', 'company' => 'Example', 'country' => 'NL', 'description' => $job['description_text']], as: $u);
+        $mid = (int) Database::value('SELECT id FROM job_match_reports WHERE user_id = ?', [$u['id']]);
+        $body = $this->call('GET', "/job-match/$mid", as: $u)->body;
+        $this->assertStringNotContainsString('data-ai-panel', $body);
+        $this->assertStringContainsString('AI assistance is off for your account', $body);
+
+        Database::execute('UPDATE user_settings SET ai_enabled = 1 WHERE user_id = ?', [$u['id']]);
+        Database::execute('UPDATE ai_provider_settings SET is_enabled = 0');
+        $this->assertStringContainsString('not offered to users yet', $this->call('GET', "/job-match/$mid", as: $u)->body);
+    }
+
+    /** Admins can check the provider with one tiny request; the result and any adjustments are shown. */
+    public function test_admin_can_test_the_ai_connection(): void
+    {
+        $admin = $this->user('admin@example.com', false, 'admin');
+        AIService::$fake = new FakeProvider(['reply' => 'ready']);
+        $r = $this->call('POST', '/admin/ai/test', ['feature_enabled' => '1', 'is_enabled' => '1', 'provider' => 'anthropic', 'model' => 'claude-opus-5-5', 'api_key' => 'sk-test', 'timeout' => '90', 'reasoning' => 'medium'], as: $admin);
+        $this->assertSame(302, $r->status);
+        $row = AIService::globalSettings();
+        $this->assertSame('medium', json_decode($row['settings_json'], true)['reasoning']);
+        $this->assertSame(90, json_decode($row['settings_json'], true)['timeout']);
+        $test = $_SESSION['_flash_next']['ai_test'];
+        $this->assertTrue($test['ok']);
+        $this->assertContains('Reply: ready', $test['details']);
+        // The page shows it on the next request.
+        $_SESSION['_flash_now'] = $_SESSION['_flash_next'];
+        $this->assertStringContainsString('Connection works', $this->call('GET', '/admin/ai', as: $admin)->body);
+        $this->assertSame(0, (int) Database::value('SELECT COUNT(*) FROM ai_usage'), 'tests do not use up the daily limit');
+
+        AIService::$fake = new FakeProvider(new AIException('The AI provider rejected the API key. Check the AI settings.', 'http_401'));
+        $this->call('POST', '/admin/ai/test', ['feature_enabled' => '1', 'is_enabled' => '1', 'provider' => 'anthropic', 'model' => 'claude-opus-5-5'], as: $admin);
+        $this->assertFalse($_SESSION['_flash_next']['ai_test']['ok']);
+        $this->assertStringContainsString('rejected the API key', $_SESSION['_flash_next']['ai_test']['message']);
+    }
 }

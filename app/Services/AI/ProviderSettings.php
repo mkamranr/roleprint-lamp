@@ -54,7 +54,8 @@ final class ProviderSettings
         }
 
         $opts = [];
-        $opts['timeout'] = max(5, min(120, (int) ($in['timeout'] ?? config('ai.timeout'))));
+        $opts['timeout'] = max(5, min(300, (int) ($in['timeout'] ?? config('ai.timeout'))));
+        $opts['reasoning'] = Reasoning::normalize($in['reasoning'] ?? 'auto');
         if ($scope === 'global') {
             $opts['daily_limit'] = max(0, min(10000, (int) ($in['daily_limit'] ?? config('ai.daily_limit_hosted'))));
         }
@@ -110,7 +111,7 @@ final class ProviderSettings
     public static function view(?array $row): array
     {
         if (!$row) {
-            return ['provider' => 'anthropic', 'base_url' => '', 'model' => AnthropicProvider::DEFAULT_MODEL, 'key_mask' => '', 'is_enabled' => 0, 'opts' => [], 'exists' => false];
+            return ['provider' => 'anthropic', 'base_url' => '', 'model' => AnthropicProvider::DEFAULT_MODEL, 'key_mask' => '', 'is_enabled' => 1, 'opts' => [], 'exists' => false];
         }
         $key = $row['encrypted_api_key'] ? Crypto::decrypt($row['encrypted_api_key']) : null;
         return ['provider' => $row['provider'], 'base_url' => (string) $row['base_url'], 'model' => (string) $row['model'], 'key_mask' => $row['encrypted_api_key'] ? ($key ? Crypto::mask($key) : 'saved, but cannot be decrypted (APP_KEY changed?)') : '', 'is_enabled' => (int) $row['is_enabled'], 'opts' => json_decode((string) $row['settings_json'], true) ?: [], 'exists' => true];

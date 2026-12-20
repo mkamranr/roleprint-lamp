@@ -42,6 +42,7 @@
         <label class="check"><input type="hidden" name="ai_enabled" value="0"><input type="checkbox" name="ai_enabled" value="1" <?= (int) ($settings['ai_enabled'] ?? 0) ? 'checked' : '' ?>> <span>Turn on AI assistance for my account</span></label>
         <button class="btn btn-secondary btn-sm" type="submit">Save</button>
     </form>
+    <?php include __DIR__ . '/../partials/ai-test-result.php'; ?>
     <?php if (!$ai['available'] && (int) ($settings['ai_enabled'] ?? 0)): ?><p class="small" style="color:var(--warning)"><?= icon('alert', 14) ?> <?= e($ai['reason']) ?></p><?php endif ?>
     <p class="small muted mt-2 mb-0">Used today: <?= (int) $aiUsed ?> of <?= (int) \App\Services\AI\AIService::dailyLimit($ai['scope'] ?? ($aiOwn['exists'] ? 'user' : 'global')) ?> requests<?= $ai['scope'] === 'user' ? ' (your own key)' : '' ?>.</p>
     <?php if (config('ai.allow_user_keys')): ?>
@@ -49,7 +50,7 @@
         <p class="small text-2 mt-2">Requests then go directly from our server to your provider and are billed to your account there.</p>
         <form method="post" action="<?= url('settings/ai') ?>" data-ai-form><?= csrf_field() ?><input type="hidden" name="ai_enabled" value="1">
             <?php $s = $aiOwn; $trusted = false; $global = false; include __DIR__ . '/../partials/ai-provider-form.php'; ?>
-            <div class="form-actions"><button class="btn btn-primary" type="submit">Save my provider</button></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Save my provider</button><button class="btn btn-secondary" type="submit" formaction="<?= url('settings/ai/test') ?>">Save &amp; test connection</button></div>
         </form>
         <?php if ($aiOwn['exists']): ?><form method="post" action="<?= url('settings/ai/delete') ?>" data-confirm="Remove your saved AI key?"><?= csrf_field() ?><button class="btn btn-danger-ghost btn-sm" type="submit"><?= icon('trash', 14) ?> Remove my key</button></form><?php endif ?>
     </details>
