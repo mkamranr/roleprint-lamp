@@ -144,7 +144,9 @@ final class ResumeController extends Controller
         $uid = $this->uid();
         $resume = ResumeRepository::find($uid, (int) $id);
         $current = ResumeBuilder::sanitize($resume['content']);
-        $fresh = ResumeBuilder::fromProfile(ProfileRepository::load($uid), ['country' => $current['meta']['country'], 'template' => $current['settings']['template']]);
+        // Answers given in Job Match for this resume only are re-applied, so a refresh does not drop them.
+        $dna = \App\Services\GapAnswers::overlay(ProfileRepository::load($uid), $current['meta']['job_answers'] ?? []);
+        $fresh = ResumeBuilder::fromProfile($dna, ['country' => $current['meta']['country'], 'template' => $current['settings']['template']]);
         $mode = $request->str('mode') === 'replace' ? 'replace' : 'add';
         ResumeRepository::snapshot($uid, (int) $resume['id'], 'manual', null, 'Before refresh from profile');
         $freshBy = array_column($fresh['sections'], null, 'type');

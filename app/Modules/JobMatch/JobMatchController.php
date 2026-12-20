@@ -10,6 +10,7 @@ use App\Core\HttpException;
 use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 use App\Core\Validator;
 use App\Modules\Controller;
 use App\Modules\Resume\ResumeController;
@@ -54,7 +55,7 @@ final class JobMatchController extends Controller
         ], ['description' => 'Job description']);
         $dna = ProfileRepository::load($uid);
         // The job description is untrusted text: it is only pattern-matched, never executed or used as instructions.
-        $analysis = JobMatcher::analyze($data['description'], $data['job_title']);
+        $analysis = JobMatcher::analyze($data['description'], $data['job_title'], JobMatcher::personalTerms($dna));
         $match = JobMatcher::match($analysis, $dna);
         $reportId = Database::transaction(function () use ($uid, $data, $analysis, $match) {
             $jdId = Database::insert('job_descriptions', [
@@ -203,6 +204,55 @@ final class JobMatchController extends Controller
         return $this->redirect("/job-match/{$report['id']}")->with('success', "Match refreshed against your current profile. Coverage $before% → $after%.");
     }
 
+    /**
+     * Requirements the user picked from the AI's "the automatic check missed these" list. Each one is checked
+     * again against the job ad: its quoted words must be in it. Stored with the report and merged on every check.
+     */
+    public function addRequirements(Request $request, string $id): Response
+    {
+        $uid = $this->uid();
+        RateLimiter::enforce('jobmatch:' . $uid, 20, 300);
+        [$report, $jd] = $this->load($uid, (int) $id);
+        $data = json_decode($report['analysis_json'], true);
+        $extra = [];
+        foreach ($data['extra_requirements'] ?? [] as $r) {
+            $extra[mb_strtolower($r['name'])] = $r;
+        }
+        $added = 0;
+        foreach (array_slice((array) ($request->json()['items'] ?? []), 0, 12) as $item) {
+            $name = trim(preg_replace('/\s+/u', ' ', str_replace(['<', '>'], ' ', (string) ($item['name'] ?? ''))) ?? '');
+            $quote = mb_substr(trim((string) ($item['quote'] ?? '')), 0, 240);
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 60 || isset($extra[mb_strtolower($name)]) || !JobMatcher::quoteInText($quote, (string) $jd['description_text'])) {
+                continue;
+            }
+            $extra[mb_strtolower($name)] = ['name' => $name, 'importance' => ($item['importance'] ?? '') === 'preferred' ? 'preferred' : 'required', 'context' => $quote];
+            $added++;
+        }
+        if ($added) {
+            $data['extra_requirements'] = array_slice(array_values($extra), 0, 30);
+            Database::update('job_match_reports', ['analysis_json' => json_encode($data, JSON_UNESCAPED_UNICODE)], ['id' => $report['id'], 'user_id' => $uid]);
+            [$report] = $this->load($uid, (int) $id);
+            $this->rematch($uid, $report, $jd, $data['answers'] ?? []);
+            Audit::log('jobmatch.requirements_added', 'job_match_report', (int) $report['id'], ['count' => $added]);
+            Session::flash('success', "Added $added requirement" . ($added > 1 ? 's' : '') . ' the automatic check missed. Answer them in “Do you have this experience?”.');
+        }
+        return Response::json(['added' => $added]);
+    }
+
+    /** Removes a requirement the user added from the AI list. */
+    public function removeRequirement(Request $request, string $id): Response
+    {
+        $uid = $this->uid();
+        [$report, $jd] = $this->load($uid, (int) $id);
+        $data = json_decode($report['analysis_json'], true);
+        $name = mb_strtolower($request->str('name'));
+        $data['extra_requirements'] = array_values(array_filter($data['extra_requirements'] ?? [], fn ($r) => mb_strtolower($r['name']) !== $name));
+        Database::update('job_match_reports', ['analysis_json' => json_encode($data, JSON_UNESCAPED_UNICODE)], ['id' => $report['id'], 'user_id' => $uid]);
+        [$report] = $this->load($uid, (int) $id);
+        $this->rematch($uid, $report, $jd, $data['answers'] ?? []);
+        return $this->redirect("/job-match/{$report['id']}")->with('success', 'Requirement removed from this match.');
+    }
+
     /** Deletes a match report. The job description goes too, unless an application or resume still uses it. */
     public function destroy(Request $request, string $id): Response
     {
@@ -221,19 +271,27 @@ final class JobMatchController extends Controller
         return $this->redirect('/job-match')->with('success', 'Match report deleted. Tailored resumes and applications made from it were kept.');
     }
 
-    private function rematch(int $uid, array $report, array $jd, array $answers, bool $reanalyze = false, ?array $resumeOnly = null): int
+    /**
+     * Re-reads the job ad (dictionary + the user's own skill names + requirements they added) and checks it
+     * against the current profile. Writes only when something changed. Returns the coverage.
+     */
+    private function rematch(int $uid, array $report, array $jd, array $answers, bool $reanalyze = true, ?array $resumeOnly = null): int
     {
         $data = json_decode($report['analysis_json'], true);
         $resumeOnly ??= $data['resume_answers'] ?? [];
-        $analysis = $reanalyze ? JobMatcher::analyze($jd['description_text'], $jd['job_title']) : $data['analysis'];
-        $match = JobMatcher::match($analysis, ProfileRepository::load($uid));
-        if (!$reanalyze && $match == ($data['match'] ?? null) && $answers == ($data['answers'] ?? []) && $resumeOnly == ($data['resume_answers'] ?? [])) {
-            return (int) $match['coverage'];
+        $dna = ProfileRepository::load($uid);
+        $analysis = JobMatcher::withExtraRequirements(
+            JobMatcher::analyze($jd['description_text'], $jd['job_title'], JobMatcher::personalTerms($dna)),
+            $data['extra_requirements'] ?? []
+        );
+        $match = JobMatcher::match($analysis, $dna);
+        $next = array_merge($data, ['analysis' => $analysis, 'match' => $match, 'answers' => $answers, 'resume_answers' => $resumeOnly]);
+        if ($next != $data) {
+            Database::update('job_match_reports', [
+                'analysis_json' => json_encode($next, JSON_UNESCAPED_UNICODE),
+                'coverage_score' => $match['coverage'],
+            ], ['id' => $report['id'], 'user_id' => $uid]);
         }
-        Database::update('job_match_reports', [
-            'analysis_json' => json_encode(['analysis' => $analysis, 'match' => $match, 'answers' => $answers, 'resume_answers' => $resumeOnly], JSON_UNESCAPED_UNICODE),
-            'coverage_score' => $match['coverage'],
-        ], ['id' => $report['id'], 'user_id' => $uid]);
         return (int) $match['coverage'];
     }
 
@@ -271,6 +329,7 @@ final class JobMatchController extends Controller
         if (!in_array('headline', $accepted, true)) {
             $content['meta']['target_role'] = $jd['job_title'];
         }
+        $content['meta']['job_answers'] = array_values($resumeOnly);
         $changes = [];
         if (in_array('add_skills', $accepted, true)) {
             $evidenced = array_filter($data['match']['items'], fn ($i) => $i['type'] === 'skill' && $i['status'] === 'supported');
@@ -331,7 +390,7 @@ final class JobMatchController extends Controller
         if ($aiApplied) {
             Audit::log('ai.accepted', 'resume', $resumeId, ['action' => 'job_match', 'count' => $aiApplied]);
         }
-        return $this->redirect("/resumes/$resumeId/edit")->with('success', 'Tailored version created. Your master profile was not changed.' . ($resumeOnly ? ' Your resume-only answers are in this version; “Refresh from profile” in the editor would remove them.' : ''));
+        return $this->redirect("/resumes/$resumeId/edit")->with('success', 'Tailored version created. Your master profile was not changed.' . ($resumeOnly ? ' Your resume-only answers are in this version only (they stay there even after “Refresh from profile”).' : ''));
     }
 
     private function load(int $uid, int $id): array

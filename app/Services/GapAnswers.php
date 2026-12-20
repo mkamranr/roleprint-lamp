@@ -268,6 +268,30 @@ final class GapAnswers
         return $dna;
     }
 
+    /** Cleans a stored list of resume-only answers (kept in a resume's meta so a refresh can re-apply them). */
+    public static function sanitizeList(mixed $list): array
+    {
+        $out = [];
+        foreach (array_slice(is_array($list) ? array_values($list) : [], 0, 60) as $a) {
+            if (!is_array($a)) {
+                continue;
+            }
+            $name = mb_substr(self::clean(str_replace(['<', '>'], ' ', (string) ($a['requirement'] ?? ''))), 0, 80);
+            $kind = in_array($a['kind'] ?? '', ['skill', 'soft', 'language'], true) ? $a['kind'] : 'skill';
+            $where = (string) ($a['where'] ?? 'skills');
+            if ($name === '') {
+                continue;
+            }
+            $out[] = [
+                'requirement' => $name,
+                'kind' => $kind,
+                'where' => preg_match('/^(exp|proj):\d+$|^(skills|languages)$/', $where) ? $where : 'skills',
+                'detail' => mb_substr(self::clean((string) ($a['detail'] ?? '')), 0, self::MAX_DETAIL),
+            ];
+        }
+        return $out;
+    }
+
     private static function clean(string $s): string
     {
         return trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1F\x7F]/u', ' ', $s) ?? '') ?? '');

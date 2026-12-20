@@ -308,6 +308,8 @@ final class ResumeBuilder
                 'country' => isset($meta['country']) && preg_match('/^[A-Z]{2}$/', (string) $meta['country']) ? $meta['country'] : null,
                 'target_role' => isset($meta['target_role']) ? $str($meta['target_role'], 160) : null,
                 'job_description_id' => isset($meta['job_description_id']) ? (int) $meta['job_description_id'] : null,
+                // Job Match answers used for this resume only (never in the profile); re-applied by "Refresh from profile".
+                'job_answers' => GapAnswers::sanitizeList($meta['job_answers'] ?? []),
             ],
         ];
     }

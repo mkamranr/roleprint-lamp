@@ -33,11 +33,73 @@ final class JobMatcher
         return self::$dictionary;
     }
 
+    /**
+     * The user's own vocabulary: their skills (with "also known as" names) and the tools on their roles and
+     * projects. Merged into the dictionary so a job ad's mention of something the user has is never missed.
+     * @return list<array{name:string, family:string, terms:list<string>}>
+     */
+    public static function personalTerms(array $dna): array
+    {
+        $byName = [];
+        foreach (self::dictionary() as $d) {
+            foreach ($d['terms'] as $t) {
+                $byName[mb_strtolower($t)] = $d;
+            }
+        }
+        $out = [];
+        $add = function (string $name, array $aliases) use (&$out, $byName): void {
+            $name = trim($name);
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 60) {
+                return;
+            }
+            $known = $byName[mb_strtolower($name)] ?? null;
+            $key = mb_strtolower($known['name'] ?? $name);
+            $entry = $out[$key] ?? ($known ?? ['name' => $name, 'family' => 'custom', 'terms' => [$name]]);
+            foreach ($aliases as $a) {
+                $a = trim($a);
+                if (mb_strlen($a) >= 2 && mb_strlen($a) <= 60 && !in_array(mb_strtolower($a), array_map('mb_strtolower', $entry['terms']), true)) {
+                    $entry['terms'][] = $a;
+                }
+            }
+            $out[$key] = $entry;
+        };
+        foreach ($dna['skills'] ?? [] as $sk) {
+            $add((string) $sk['name'], array_filter(array_map('trim', explode(',', (string) ($sk['aliases'] ?? '')))));
+        }
+        foreach (array_merge($dna['experience'] ?? [], $dna['projects'] ?? []) as $row) {
+            foreach ($row['technologies'] ?? [] as $t) {
+                $add((string) $t, []);
+            }
+        }
+        return array_values($out);
+    }
+
+    /** The dictionary with extra entries merged in (same name, ignoring case: the extra entry wins). */
+    private static function merged(array $extra): array
+    {
+        if (!$extra) {
+            return self::dictionary();
+        }
+        static $cache = [];
+        $key = md5(serialize($extra));
+        if (!isset($cache[$key])) {
+            $all = [];
+            foreach (self::dictionary() as $d) {
+                $all[mb_strtolower($d['name'])] = $d;
+            }
+            foreach ($extra as $e) {
+                $all[mb_strtolower($e['name'])] = $e;
+            }
+            $cache = [$key => array_values($all)]; // keep one entry: a request handles one user
+        }
+        return $cache[$key];
+    }
+
     /** Find dictionary skills in free text. Short names (≤2 chars like "C", "R", "Go") need exact-case matches. */
-    public static function findSkills(string $text): array
+    public static function findSkills(string $text, array $extra = []): array
     {
         $found = [];
-        foreach (self::dictionary() as $skill) {
+        foreach (self::merged($extra) as $skill) {
             foreach ($skill['terms'] as $term) {
                 if (mb_strlen($term) <= 2 || in_array($term, ['Go', 'Swift', 'Lean', 'Rust', 'Dart', 'Chef', 'Puppet', 'Make'], true)) {
                     $hit = (bool) preg_match('/(?<![\p{L}\p{N}+#.])' . preg_quote($term, '/') . '(?![\p{L}\p{N}+#])/u', $text);
@@ -53,7 +115,7 @@ final class JobMatcher
         return $found;
     }
 
-    public static function analyze(string $description, string $title = ''): array
+    public static function analyze(string $description, string $title = '', array $extra = []): array
     {
         $lines = preg_split('/\R/u', $description) ?: [];
         $mode = 'general';
@@ -102,7 +164,7 @@ final class JobMatcher
             if ($lineMode === 'other') {
                 continue;
             }
-            foreach (self::findSkills($text) as $name => $skill) {
+            foreach (self::findSkills($text, $extra) as $name => $skill) {
                 $importance = match ($lineMode) {
                     'required' => 'required',
                     'preferred' => 'preferred',
@@ -147,6 +209,39 @@ final class JobMatcher
         ];
     }
 
+    /**
+     * Adds requirements found outside the dictionary (picked by the user from AI suggestions) to an analysis.
+     * @param list<array{name:string, importance:string, context:string, terms?:list<string>}> $extra
+     */
+    public static function withExtraRequirements(array $analysis, array $extra): array
+    {
+        $have = [];
+        foreach ($analysis['skills'] as $s) {
+            foreach ($s['terms'] as $t) {
+                $have[mb_strtolower($t)] = true;
+            }
+        }
+        foreach ($extra as $r) {
+            $terms = array_values(array_unique(array_merge([$r['name']], $r['terms'] ?? [])));
+            if (array_filter($terms, fn ($t) => isset($have[mb_strtolower($t)]))) {
+                continue; // already found by the automatic check
+            }
+            $analysis['skills'][] = ['name' => $r['name'], 'family' => 'custom', 'terms' => $terms, 'importance' => in_array($r['importance'], ['required', 'preferred', 'mentioned'], true) ? $r['importance'] : 'mentioned', 'context' => (string) $r['context'], 'source' => 'ai'];
+            foreach ($terms as $t) {
+                $have[mb_strtolower($t)] = true;
+            }
+        }
+        return $analysis;
+    }
+
+    /** True when $quote (at least 6 characters) appears in $text, ignoring case, spacing and quote/dash styles. */
+    public static function quoteInText(string $quote, string $text): bool
+    {
+        $norm = fn (string $s) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', strtr($s, ['’' => "'", '‘' => "'", '“' => '"', '”' => '"', '–' => '-', '—' => '-', '•' => ' '])) ?? ''));
+        $q = rtrim($norm($quote), ' .,;:');
+        return mb_strlen($q) >= 6 && str_contains($norm($text), $q);
+    }
+
     /** Evidence sources from Career DNA, each with a human-readable reference. */
     public static function evidenceSources(array $dna): array
     {
@@ -184,10 +279,11 @@ final class JobMatcher
     public static function match(array $analysis, array $dna): array
     {
         $sources = self::evidenceSources($dna);
+        $personal = self::personalTerms($dna);
         $profileFamilies = [];
         foreach ($sources as $src) {
             if ($src['strength'] === 'strong') {
-                foreach (self::findSkills($src['text']) as $name => $sk) {
+                foreach (self::findSkills($src['text'], $personal) as $name => $sk) {
                     $profileFamilies[$sk['family']][$name] = true;
                 }
             }
@@ -226,7 +322,8 @@ final class JobMatcher
                 $status = 'partial';
                 $explanation = 'Mentioned in your summary or headline, but not in your Skills list or any role, project or certification. Add it where you used it, if you have.';
             } else {
-                $related = array_keys(array_diff_key($profileFamilies[$req['family']] ?? [], [$req['name'] => true]));
+                // "custom" (the user's own tools, or requirements outside the dictionary) is not a real family.
+                $related = $req['family'] === 'custom' ? [] : array_keys(array_diff_key($profileFamilies[$req['family']] ?? [], [$req['name'] => true]));
                 if ($related) {
                     $status = 'partial';
                     $explanation = 'Not found directly. Related experience: ' . implode(', ', array_slice($related, 0, 4)) . '. Only mention it if you genuinely have it.';
@@ -241,6 +338,7 @@ final class JobMatcher
                 'importance' => $req['importance'],
                 'status' => $status,
                 'listed' => $isListed,
+                'source' => $req['source'] ?? 'check',
                 'explanation' => $explanation,
                 'evidence' => array_values($evidence),
                 'context' => $req['context'],

@@ -213,6 +213,14 @@
       }
       return `<div class="hint-box mt-3"><p class="hint-title">Questions that could make this stronger</p><ul>${qs.map((q) => `<li>${esc(q)}</li>`).join('')}</ul><p class="small muted mb-0">Add real answers yourself. Suggestions that introduce new figures are discarded automatically.</p></div>`;
     }
+    function requirementsHtml(reqs, opts) {
+      if (!reqs || !reqs.length || !opts.urls || !opts.urls.requirements) return '';
+      return `<div class="hint-box mt-3"><p class="hint-title">Requirements the automatic check missed</p>
+        <p class="small text-2 mb-1">Tick the ones to add to this match. Each is quoted from the job ad; you then answer whether you have it.</p>
+        ${reqs.map((r, i) => `<label class="check small ai-req"><input type="checkbox" data-ai-req="${i}" checked> <span><strong>${esc(r.name)}</strong> <span class="muted">(${esc(r.importance)})</span><br><span class="muted">“${esc(r.quote)}”</span></span></label>`).join('')}
+        <p class="small mb-0 mt-1" style="color:var(--danger)" data-ai-req-error hidden>These could not be added. Please try again.</p>
+        <button type="button" class="btn btn-soft btn-sm mt-1" data-ai-add-reqs>Add to this match</button></div>`;
+    }
     function wireAnswers(qs) {
       $$('[data-ai-answer]', dlg).forEach((b) => b.addEventListener('click', () => {
         const box = $('[data-gap-custom]');
@@ -245,21 +253,37 @@
           ${!out.rewrites.length && !out.summary ? '<p class="small muted">No wording changes suggested.</p>' : ''}
           ${removed}
           ${out.advice && out.advice.length ? `<div class="hint-box mt-3"><p class="hint-title">Advice</p><ul>${out.advice.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
+          ${requirementsHtml(out.requirements, opts)}
           ${questionsHtml(out.questions, opts)}
           <div class="form-actions">${out.rewrites.length || out.summary ? '<button type="button" class="btn btn-primary" data-ai-use-picked disabled>Add selected</button>' : ''}<button type="button" class="btn btn-ghost" data-ai-close>Close</button></div>${foot}`);
         wireAnswers(out.questions || []);
+        const picks = () => $$('[data-ai-pick]', dlg).filter((c) => c.checked);
+        const chosenNow = () => {
+          const chosen = { rewrites: [], summary: '' };
+          picks().forEach((c) => {
+            if (c.dataset.aiPick === 'summary') chosen.summary = $('[data-ai-summary-text]', dlg).value.trim();
+            else chosen.rewrites.push({ original: out.rewrites[+c.dataset.aiPick].original, text: $(`[data-ai-text="${c.dataset.aiPick}"]`, dlg).value.trim() });
+          });
+          chosen.rewrites = chosen.rewrites.filter((w) => w.text);
+          return chosen;
+        };
         const addBtn = $('[data-ai-use-picked]', dlg);
         if (addBtn) {
-          const picks = () => $$('[data-ai-pick]', dlg).filter((c) => c.checked);
           $$('[data-ai-pick]', dlg).forEach((c) => c.addEventListener('change', () => { addBtn.disabled = !picks().length; }));
-          addBtn.addEventListener('click', () => {
-            const chosen = { rewrites: [], summary: '' };
-            picks().forEach((c) => {
-              if (c.dataset.aiPick === 'summary') chosen.summary = $('[data-ai-summary-text]', dlg).value.trim();
-              else chosen.rewrites.push({ original: out.rewrites[+c.dataset.aiPick].original, text: $(`[data-ai-text="${c.dataset.aiPick}"]`, dlg).value.trim() });
-            });
-            chosen.rewrites = chosen.rewrites.filter((w) => w.text);
-            opts.onUse(chosen); dlg.close();
+          addBtn.addEventListener('click', () => { opts.onUse(chosenNow()); dlg.close(); });
+        }
+        const reqBtn = $('[data-ai-add-reqs]', dlg);
+        if (reqBtn) {
+          const reqPicks = () => $$('[data-ai-req]', dlg).filter((c) => c.checked);
+          $$('[data-ai-req]', dlg).forEach((c) => c.addEventListener('change', () => { reqBtn.disabled = !reqPicks().length; }));
+          reqBtn.addEventListener('click', async () => {
+            reqBtn.disabled = true;
+            if (picks().length) opts.onUse(chosenNow()); // keep ticked wording suggestions across the reload
+            const items = reqPicks().map((c) => out.requirements[+c.dataset.aiReq]);
+            const res = await api(opts.urls.requirements, { items });
+            if (res.ok) { location.hash = 'experience-questions'; location.reload(); return; }
+            reqBtn.disabled = false;
+            $('[data-ai-req-error]', dlg).hidden = false;
           });
         }
         return;

@@ -109,6 +109,8 @@ $r->group(['auth', 'onboarded'], function (Router $r) {
     $r->post('/job-match/{id}/answers', [JobMatchController::class, 'answers']);
     $r->post('/job-match/{id}/refresh', [JobMatchController::class, 'refresh']);
     $r->post('/job-match/{id}/delete', [JobMatchController::class, 'destroy']);
+    $r->post('/job-match/{id}/requirements', [JobMatchController::class, 'addRequirements']);
+    $r->post('/job-match/{id}/requirements/remove', [JobMatchController::class, 'removeRequirement']);
 
     // Applications
     $r->get('/applications', [ApplicationController::class, 'index']);

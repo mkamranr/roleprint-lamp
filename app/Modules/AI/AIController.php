@@ -56,7 +56,7 @@ final class AIController extends Controller
             $items = $stored['match']['items'] ?? [];
             $by = fn ($status) => array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($i['status'] ?? '') === $status)));
             $declined = array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($stored['answers'][mb_strtolower((string) $i['requirement'])] ?? '') === 'no')));
-            $input = ['job_description' => $jd['description_text'], 'job_title' => $jd['job_title'], 'company' => (string) $jd['company'], 'gaps' => $by('gap'), 'partial' => $by('partial'), 'declined' => $declined, 'resume_answers' => array_values($stored['resume_answers'] ?? []),
+            $input = ['job_description' => $jd['description_text'], 'job_title' => $jd['job_title'], 'company' => (string) $jd['company'], 'gaps' => $by('gap'), 'partial' => $by('partial'), 'declined' => $declined, 'resume_answers' => array_values($stored['resume_answers'] ?? []), 'found' => array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($i['type'] ?? '') === 'skill'))),
                 'spelling' => (\App\Services\CountryPacks::find($jd['country_code'])['spelling'] ?? 'en-US')];
         }
         if ($action === 'country') {

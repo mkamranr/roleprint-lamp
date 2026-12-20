@@ -40,10 +40,11 @@ $matchingSkills = array_map(fn ($i) => $i['requirement'], array_filter($match['i
             <?php if (!$items): ?><p class="small muted mb-0">None.</p><?php endif ?>
             <?php foreach ($items as $it): ?>
                 <details class="req">
-                    <summary><span style="color:inherit"><?= icon($status === 'supported' ? 'check' : ($status === 'partial' ? 'circle-dashed' : 'x'), 16) ?></span><span><?= e($it['requirement']) ?></span><?php if (!empty($it['listed'])): ?><span class="badge badge-info" title="Matched through your Skills list">Skills list</span><?php endif ?><span class="importance"><?= e($it['importance']) ?></span></summary>
+                    <summary><span style="color:inherit"><?= icon($status === 'supported' ? 'check' : ($status === 'partial' ? 'circle-dashed' : 'x'), 16) ?></span><span><?= e($it['requirement']) ?></span><?php if (!empty($it['listed'])): ?><span class="badge badge-info" title="Matched through your Skills list">Skills list</span><?php endif ?><?php if (($it['source'] ?? '') === 'ai'): ?><span class="badge badge-violet" title="Found by the AI and added by you">AI</span><?php endif ?><span class="importance"><?= e($it['importance']) ?></span></summary>
                     <div class="why"><?= e($it['explanation']) ?></div>
                     <?php foreach (array_slice($it['evidence'], 0, 3) as $ev): ?><div class="ev">↳ <?= e($ev['ref']) ?><?= $ev['excerpt'] ? ': “' . e(str_limit($ev['excerpt'], 90)) . '”' : '' ?></div><?php endforeach ?>
                     <?php if ($it['context']): ?><div class="ev">Job says: “<?= e($it['context']) ?>”</div><?php endif ?>
+                    <?php if (($it['source'] ?? '') === 'ai'): ?><form method="post" action="<?= url("job-match/{$report['id']}/requirements/remove") ?>" class="mt-1"><?= csrf_field() ?><input type="hidden" name="name" value="<?= e($it['requirement']) ?>"><button class="btn btn-ghost btn-sm" type="submit"><?= icon('x', 13) ?> Remove from this match</button></form><?php endif ?>
                 </details>
             <?php endforeach ?>
         </section>
@@ -67,7 +68,7 @@ $matchingSkills = array_map(fn ($i) => $i['requirement'], array_filter($match['i
         <div class="card-head"><h2>Create a tailored resume</h2></div>
         <p class="small muted">Choose which suggestions to apply. A new version is created — your master profile is never changed.</p>
     <?php if ($aiAvailable): ?>
-    <div class="ai-panel mb-2" data-ai-panel="<?= e(json_encode(['title' => 'AI tailoring suggestions', 'applyLabel' => 'create the tailored resume', 'answerable' => true, 'request' => ['action' => 'job_match', 'report_id' => (int) $report['id']], 'urls' => ['preview' => url('ai/preview'), 'run' => url('ai/run')]])) ?>">
+    <div class="ai-panel mb-2" data-ai-panel="<?= e(json_encode(['title' => 'AI tailoring suggestions', 'applyLabel' => 'create the tailored resume', 'answerable' => true, 'request' => ['action' => 'job_match', 'report_id' => (int) $report['id']], 'urls' => ['preview' => url('ai/preview'), 'run' => url('ai/run'), 'requirements' => url("job-match/{$report['id']}/requirements")]])) ?>">
         <div class="row between wrap"><span class="small"><strong>✨ AI suggestions</strong> (optional). You see exactly what is sent first.</span><button type="button" class="btn btn-soft btn-sm" data-ai-panel-open>Suggest tailoring</button></div>
         <label class="check mt-1"><input type="checkbox" data-ai-redact> <span class="small">Replace employer names with placeholders</span></label>
         <div class="ai-chosen mt-1" data-ai-chosen hidden></div>

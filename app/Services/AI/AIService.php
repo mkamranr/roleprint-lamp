@@ -258,13 +258,15 @@ TXT;
                 $extra = "\n\n<match_check>\nApplying for: " . $clip($input['job_title'] ?? '', 160) . ($input['company'] ?? '' ? ' at ' . $clip($input['company'], 160) : '')
                     . "\nAutomatic check — requirements with no evidence in the profile: " . $clip(implode(', ', (array) ($input['gaps'] ?? [])), 600)
                     . "\nAutomatic check — requirements only partly evidenced: " . $clip(implode(', ', (array) ($input['partial'] ?? [])), 600)
+                    . "\nAlready found by the automatic check: " . $clip(implode(', ', (array) ($input['found'] ?? [])), 1500)
                     . "\nThe person said they have NOT worked with: " . $clip(implode(', ', (array) ($input['declined'] ?? [])) ?: 'none', 600) . "\n</match_check>";
                 $task = "Help tailor the resume of the person in <facts> to the advert in <job_description>.\n"
                     . "1. In \"rewrites\", give up to 6 rewordings of achievement bullets from <facts> (the lines starting with •). Copy the bullet exactly, character for character, into \"original\". Reword it only to make relevant evidence the advert asks for clearer, using the advert's terminology where the bullet already shows that skill. Keep every fact and add none. In \"note\", name the requirement it now addresses.\n"
                     . "2. In \"summary\", write a 2–4 sentence professional summary (no first person) aimed at this role, using only <facts>. Use \"\" if there is not enough to go on.\n"
                     . "3. In \"advice\", give up to 5 short, honest points on presenting the experience the person already has for this advert: which roles, projects or achievements in <facts> to put forward, transferable experience that relates to an unevidenced requirement, and anything to be ready to discuss at interview. Do not tell them to learn, study or get certified in things, and never suggest claiming something they have not done.\n"
-                    . "4. In \"questions\", ask up to 4 short yes/no questions, one requirement each, about important requirements in the advert that <facts> does not show and that are not already listed in <match_check> (for example \"Have you deployed services with Kubernetes?\"). The person answers them in the app and their answers are added to their profile. Do not ask about anything they said they have not worked with.";
-                $schema = self::rewriteSchema();
+                    . "4. In \"questions\", ask up to 4 short yes/no questions, one requirement each, about important requirements in the advert that <facts> does not show and that are not already listed in <match_check> (for example \"Have you deployed services with Kubernetes?\"). The person answers them in the app and their answers are added to their profile. Do not ask about anything they said they have not worked with.\n"
+                    . "5. In \"requirements\", list up to 10 skills, tools, platforms, methods or qualifications the advert asks for that are NOT in \"Already found by the automatic check\" (ignore benefits, company facts and generic traits such as \"passionate\"). For each give \"name\" (short, as the advert names it, at most 6 words), \"importance\" (\"required\" or \"preferred\") and \"quote\": the exact words from <job_description> that ask for it, copied character for character (at most 200 characters).";
+                $schema = self::rewriteSchema(true);
                 $tokens = 2400;
                 break;
 
@@ -320,7 +322,8 @@ TXT;
             $originalsByKey[self::norm($redactor->apply(mb_substr($real, 0, 300)))] = $real;
             $originalsByKey[self::norm($redactor->apply($real))] = $real;
         }
-        return ['action' => $action, 'system' => $system, 'user' => $user, 'schema' => $schema, 'facts' => $evidence, 'redactor' => $redactor, 'originals' => $originalsByKey, 'meta' => ['max_tokens' => min((int) config('ai.max_output_tokens'), $tokens), 'redacted_orgs' => $redactor->orgCount()]];
+        return ['action' => $action, 'system' => $system, 'user' => $user, 'schema' => $schema, 'facts' => $evidence, 'redactor' => $redactor, 'originals' => $originalsByKey,
+            'source' => $action === 'job_match' ? $redactor->apply($text) : '', 'found' => $action === 'job_match' ? array_values((array) ($input['found'] ?? [])) : [], 'meta' => ['max_tokens' => min((int) config('ai.max_output_tokens'), $tokens), 'redacted_orgs' => $redactor->orgCount()]];
     }
 
     private static function norm(string $s): string
@@ -328,9 +331,9 @@ TXT;
         return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $s) ?? ''), 'UTF-8');
     }
 
-    private static function rewriteSchema(): array
+    private static function rewriteSchema(bool $requirements = false): array
     {
-        return ['type' => 'object', 'additionalProperties' => false, 'required' => ['rewrites', 'summary', 'advice', 'questions'], 'properties' => [
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['rewrites', 'summary', 'advice', 'questions'], 'properties' => [
             'rewrites' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['original', 'text', 'note'], 'properties' => [
                 'original' => ['type' => 'string'], 'text' => ['type' => 'string'], 'note' => ['type' => 'string'],
             ]]],
@@ -338,6 +341,13 @@ TXT;
             'advice' => ['type' => 'array', 'items' => ['type' => 'string']],
             'questions' => ['type' => 'array', 'items' => ['type' => 'string']],
         ]];
+        if ($requirements) {
+            $schema['required'][] = 'requirements'; // asked for; validate() accepts a reply without it
+            $schema['properties']['requirements'] = ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['name', 'importance', 'quote'], 'properties' => [
+                'name' => ['type' => 'string'], 'importance' => ['type' => 'string'], 'quote' => ['type' => 'string'],
+            ]]];
+        }
+        return $schema;
     }
 
     /** Bullets of the roles careerFacts() sends, which the model may propose rewording. */
@@ -483,6 +493,9 @@ TXT;
     public static function validate(array $built, array $data): array
     {
         $schema = $built['schema'];
+        if (isset($schema['properties']['requirements']) && !array_key_exists('requirements', $data)) {
+            $data['requirements'] = []; // older or smaller models may leave this list out
+        }
         self::checkShape($data, $schema);
         $r = $built['redactor'];
         $facts = $built['facts'];
@@ -581,15 +594,40 @@ TXT;
             'summary' => $summary !== '' ? $r->restore($summary) : '',
             'advice' => $clean($data['advice'], 6),
             'questions' => $clean($data['questions'], 4),
+            'requirements' => $built['action'] === 'job_match' ? self::validRequirements((array) ($data['requirements'] ?? []), $built) : [],
             'removed' => count($removed),
             'removed_reasons' => array_values(array_unique(array_merge(...($removed ?: [[]])))),
         ];
-        if (!$rewrites && $out['summary'] === '' && !$out['advice']) {
+        if (!$rewrites && $out['summary'] === '' && !$out['advice'] && !$out['requirements']) {
             throw new AIException($removed
                 ? 'The AI suggestions added details that are not in your profile (' . implode(', ', array_slice($out['removed_reasons'], 0, 4)) . '), so they were discarded.'
                 : 'The AI did not return any usable suggestions. Please try again.', 'no_suggestions');
         }
         return $out;
+    }
+
+    /**
+     * Requirements the AI says the automatic check missed. Kept only if the quoted words really are in the
+     * advert, the name is short and it is not already in the match. @return list<array{name:string, importance:string, quote:string}>
+     */
+    private static function validRequirements(array $list, array $built): array
+    {
+        $r = $built['redactor'];
+        $seen = array_flip(array_map('mb_strtolower', $built['found'] ?? []));
+        $out = [];
+        foreach (array_slice($list, 0, 12) as $q) {
+            if (!is_array($q)) {
+                continue;
+            }
+            $name = trim(preg_replace('/\s+/u', ' ', str_replace(['<', '>'], ' ', (string) ($q['name'] ?? ''))) ?? '');
+            $quote = trim((string) ($q['quote'] ?? ''));
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 60 || isset($seen[mb_strtolower($name)]) || !JobMatcher::quoteInText($quote, (string) ($built['source'] ?? ''))) {
+                continue;
+            }
+            $seen[mb_strtolower($name)] = true;
+            $out[] = ['name' => $r->restore($name), 'importance' => ($q['importance'] ?? '') === 'preferred' ? 'preferred' : 'required', 'quote' => $r->restore(mb_substr($quote, 0, 240))];
+        }
+        return array_slice($out, 0, 10);
     }
 
     /** Strict JSON-schema subset check: types, required keys, no unexpected keys. */

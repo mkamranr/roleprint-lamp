@@ -78,6 +78,7 @@ final class ProfileSections
                     'category' => ['label' => 'Category', 'rules' => 'max:60', 'col' => 4, 'help' => 'e.g. Programming, Cloud, Leadership'],
                     'proficiency' => ['label' => 'Proficiency', 'rules' => 'in:beginner,intermediate,advanced,expert', 'type' => 'select', 'options' => ['' => '—', 'beginner' => 'Beginner', 'intermediate' => 'Intermediate', 'advanced' => 'Advanced', 'expert' => 'Expert'], 'col' => 2],
                     'last_used' => ['label' => 'Last used', 'rules' => 'month', 'type' => 'month', 'col' => 2],
+                    'aliases' => ['label' => 'Also known as (optional)', 'rules' => 'max:255', 'col' => 12, 'help' => 'Other names job ads use for this skill, comma separated — e.g. GenAI, Gen AI for Generative AI. Job Match looks for these too.'],
                 ],
                 'title' => fn ($r) => $r['name'],
                 'subtitle' => fn ($r) => $r['category'] ?? '',
