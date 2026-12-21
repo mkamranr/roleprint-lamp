@@ -2,7 +2,7 @@
   "name": "roleprint/app",
   "description": "Roleprint — career profile and resume studio for PHP shared hosting",
   "type": "project",
-  "license": "proprietary",
+  "license": "Apache-2.0",
   "require": {
     "php": ">=8.2",
     "ext-dom": "*",

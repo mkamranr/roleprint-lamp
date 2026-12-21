@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and attach the bundle to (for example v0.5.9)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    name: Build release bundle
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, fileinfo, openssl, zip, dom, xml, xmlwriter, simplexml, iconv, gd, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Check that VERSION matches the tag
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ "v$version" != "$TAG" ]; then
+            echo "VERSION file says $version but the tag is $TAG"; exit 1
+          fi
+
+      - name: Run tests
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          vendor/bin/phpunit
+          git checkout -- vendor
+          git clean -fdq vendor
+
+      - name: Build bundle
+        run: |
+          chmod +x bin/make-release.sh
+          bin/make-release.sh "$PWD/dist"
+          cd dist && sha256sum roleprint-*.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Attach bundle to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/roleprint-*.zip dist/SHA256SUMS.txt --clobber

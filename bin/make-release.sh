@@ -18,7 +18,7 @@ mkdir -p "$STAGE"
 
 # Copy the source, leaving out development files and anything created at runtime.
 tar -C "$ROOT" -cf - \
-  --exclude='./vendor' --exclude='./dist' \
+  --exclude='./.git' --exclude='./vendor' --exclude='./dist' \
   --exclude='./.env' --exclude='./.phpunit.result.cache' --exclude='./.phpunit.cache' --exclude='./node_modules' \
   --exclude='./storage/*.sqlite*' --exclude='./storage/sessions/sess_*' \
   --exclude='./storage/cache/*' --exclude='./storage/logs/*.log' \
