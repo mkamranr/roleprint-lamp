@@ -16,3 +16,8 @@ spl_autoload_register(function (string $class): void {
 \App\Core\App::setConfig('app.debug', false);
 \App\Core\App::setConfig('app.url', 'http://roleprint.test');
 \App\Core\App::setConfig('mail.driver', 'log');
+
+// A clean checkout (for example in CI) has no .env, so give the suite a throwaway key.
+if ((string) config('app.key') === '') {
+    \App\Core\App::setConfig('app.key', 'base64:' . base64_encode(random_bytes(32)));
+}
