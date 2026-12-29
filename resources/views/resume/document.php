@@ -98,7 +98,11 @@ $renderEntry = function (array $it, bool $side) use ($fmt, $template, $ico, $sid
     $dark = $side && $sideDark;
     $title = '<span class="entry-title">' . e($it['title']) . '</span>';
     $sub = $it['subtitle'] ? '<span class="entry-sub"> · ' . e($it['subtitle']) . '</span>' : '';
-    $html = '<div class="entry entry-' . $style . '">' . ($style === 'timeline' ? '<span class="tl-dot"></span>' : '');
+    // A long entry may break across pages (between bullets), otherwise one that doesn't fit leaves a big gap;
+    // its heading still stays with the first bullet. Short entries are kept whole.
+    $bullets = $it['bullets'] ?: [];
+    $html = '<div class="entry entry-' . $style . (count($bullets) <= 3 ? ' entry-whole' : '') . '">' . ($style === 'timeline' ? '<span class="tl-dot"></span>' : '');
+    $html .= $style === 'dated' ? '' : '<div class="entry-keep">';
     switch ($style) {
         case 'card': // Title, then Org in colour, then date and place with icons
             $html .= '<p class="eh-line">' . $title . $sub . '</p>';
@@ -109,7 +113,7 @@ $renderEntry = function (array $it, bool $side) use ($fmt, $template, $ico, $sid
             break;
         case 'dated': // Date and place in a left column; title, org and details beside a timeline
             $html .= '<div class="ed-when">' . ($date ? '<p class="ed-date">' . e($date) . '</p>' : '') . ($it['location'] ? '<p class="ed-place">' . e($it['location']) . '</p>' : '') . '</div>'
-                . '<div class="ed-body"><span class="tl-dot"></span><p class="eh-line">' . $title . $sub . '</p>' . ($it['org'] ? '<p class="entry-org">' . e($it['org']) . '</p>' : '');
+                . '<div class="ed-body"><div class="entry-keep"><span class="tl-dot"></span><p class="eh-line">' . $title . $sub . '</p>' . ($it['org'] ? '<p class="entry-org">' . e($it['org']) . '</p>' : '');
             break;
         case 'stacked': // Title – subtitle | Org, then a meta line with date and place
             $html .= '<p class="eh-line">' . $title . ($it['subtitle'] ? '<span class="entry-title"> – ' . e($it['subtitle']) . '</span>' : '') . ($it['org'] ? '<span class="entry-title"> | ' . e($it['org']) . '</span>' : '') . '</p>';
@@ -144,7 +148,10 @@ $renderEntry = function (array $it, bool $side) use ($fmt, $template, $ico, $sid
             }
     }
     if ($it['description']) { $html .= '<p class="entry-desc">' . nl2br(e($it['description'])) . '</p>'; }
-    if ($it['bullets']) { $html .= '<ul class="bullets">' . implode('', array_map(fn ($b) => '<li>' . e($b) . '</li>', $it['bullets'])) . '</ul>'; }
+    $li = fn (array $bs) => implode('', array_map(fn ($b) => '<li>' . e($b) . '</li>', $bs));
+    if ($bullets) { $html .= '<ul class="bullets">' . $li([$bullets[0]]) . '</ul>'; }
+    $html .= '</div>'; // .entry-keep
+    if (count($bullets) > 1) { $html .= '<ul class="bullets bullets-more">' . $li(array_slice($bullets, 1)) . '</ul>'; }
     if ($it['tags']) { $html .= '<p class="entry-tags"><span>Tools:</span> ' . e(implode(', ', $it['tags'])) . '</p>'; }
     if ($it['url']) { $html .= '<p class="entry-url">' . e(RR::displayUrl($it['url'])) . '</p>'; }
     return $html . ($style === 'dated' ? '</div>' : '') . '</div>';

@@ -1,0 +1,125 @@
+{
+  "code": "IT",
+  "name": "Italy",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One page is usual.",
+    "mid": "One to two pages.",
+    "senior": "Two pages is common for senior roles.",
+    "note": "Two pages is a common maximum."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages",
+    "certifications",
+    "projects",
+    "publications",
+    "awards",
+    "volunteering"
+  ],
+  "section_labels": {
+    "summary": "Profile",
+    "experience": "Professional Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "optional",
+    "explanation": "Photos are common on Italian CVs but optional. You decide."
+  },
+  "personal_details": {
+    "avoid": [
+      "religion",
+      "marital_status",
+      "number_of_children",
+      "health"
+    ],
+    "optional": [
+      "photo",
+      "date_of_birth",
+      "nationality",
+      "work_authorization",
+      "language_level",
+      "driving_licence"
+    ],
+    "explanation": "Italian CVs sometimes include date of birth or a photo; these are optional and employers should not base decisions on them."
+  },
+  "optional_fields": [
+    {
+      "key": "photo",
+      "label": "Photo",
+      "guidance": "Optional. If included, use a recent professional photo."
+    },
+    {
+      "key": "date_of_birth",
+      "label": "Date of birth",
+      "guidance": "Optional. Sometimes included, but not required."
+    },
+    {
+      "key": "work_authorization",
+      "label": "Work permit",
+      "guidance": "Optional. If you are from outside the EU/EEA, a brief note on your right to work or permit status can help."
+    },
+    {
+      "key": "language_level",
+      "label": "Language proficiency",
+      "guidance": "Optional. Stating your Italian level on the CEFR scale (e.g. B2) is often useful."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Include only if relevant to the role."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic and research roles usually expect a longer CV listing publications, research and teaching."
+  },
+  "rules": [
+    {
+      "key": "data_consent",
+      "title": "Data processing statement",
+      "guidance": "Many Italian employers expect a short line at the end authorising the processing of your personal data under the GDPR. Follow the posting's instructions.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "language_levels",
+      "title": "State language levels",
+      "guidance": "Give language levels using the CEFR scale (A1 to C2) where possible, especially for Italian.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "europass",
+      "title": "Europass format",
+      "guidance": "Some employers and public bodies ask for the Europass format; use it only when requested.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are optional",
+      "guidance": "Include optional personal details only if you are comfortable doing so. Never include religion or health information.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

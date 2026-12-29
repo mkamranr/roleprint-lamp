@@ -1,0 +1,127 @@
+{
+  "code": "SE",
+  "name": "Sweden",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One page is usual.",
+    "mid": "One to two pages.",
+    "senior": "Two pages is common for senior roles.",
+    "note": "One to two pages is the norm."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages",
+    "certifications",
+    "projects",
+    "publications",
+    "awards",
+    "volunteering"
+  ],
+  "section_labels": {
+    "summary": "Profile",
+    "experience": "Professional Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "optional",
+    "explanation": "Photos are sometimes included on Swedish CVs but are entirely optional. You decide."
+  },
+  "personal_details": {
+    "avoid": [
+      "religion",
+      "marital_status",
+      "number_of_children",
+      "health",
+      "gender"
+    ],
+    "optional": [
+      "photo",
+      "nationality",
+      "work_authorization",
+      "language_level",
+      "driving_licence"
+    ],
+    "explanation": "Swedish anti-discrimination law covers characteristics such as age, gender and religion, so these details are not needed. Keep personal details minimal."
+  },
+  "optional_fields": [
+    {
+      "key": "photo",
+      "label": "Photo",
+      "guidance": "Optional. If included, use a recent, natural professional photo."
+    },
+    {
+      "key": "work_authorization",
+      "label": "Work permit",
+      "guidance": "Optional. If you are from outside the EU/EEA, a brief note on your right to work or permit status can help."
+    },
+    {
+      "key": "language_level",
+      "label": "Language proficiency",
+      "guidance": "Optional. Note your Swedish level; many workplaces use English, but Swedish is often an advantage."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Commonly listed (körkort) when relevant."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic and research roles usually expect a longer CV listing publications, research and teaching."
+  },
+  "rules": [
+    {
+      "key": "concise",
+      "title": "Keep it concise",
+      "guidance": "Swedish CVs are typically short and factual, one to two pages.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_letter",
+      "title": "Personal letter",
+      "guidance": "A personal letter (personligt brev) describing your motivation is commonly expected alongside the CV.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "plain_tone",
+      "title": "Plain, modest tone",
+      "guidance": "A straightforward, factual style is generally preferred over strong self-promotion.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "language_levels",
+      "title": "State language levels",
+      "guidance": "Give language levels using the CEFR scale (A1 to C2) where possible, especially for Swedish.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are optional",
+      "guidance": "Include optional personal details only if you are comfortable doing so. Never include religion or health information.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

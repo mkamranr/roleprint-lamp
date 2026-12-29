@@ -1,0 +1,115 @@
+{
+  "code": "IE",
+  "name": "Ireland",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "M Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One page is usual.",
+    "mid": "Two pages is common.",
+    "senior": "Two pages is common for senior roles.",
+    "note": "Two pages is a typical maximum for most roles."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages",
+    "certifications",
+    "projects",
+    "publications",
+    "awards",
+    "volunteering"
+  ],
+  "section_labels": {
+    "summary": "Professional Summary",
+    "experience": "Professional Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "discouraged",
+    "explanation": "Photos are generally not included on Irish CVs, to support fair, bias-free shortlisting."
+  },
+  "personal_details": {
+    "avoid": [
+      "photo",
+      "date_of_birth",
+      "religion",
+      "marital_status",
+      "number_of_children",
+      "gender"
+    ],
+    "optional": [
+      "nationality",
+      "work_authorization",
+      "driving_licence",
+      "notice_period"
+    ],
+    "explanation": "Irish employment equality law protects against discrimination on grounds such as age, gender and family status, so these details are usually left out."
+  },
+  "optional_fields": [
+    {
+      "key": "work_authorization",
+      "label": "Work permit",
+      "guidance": "Optional. If you need an employment permit or hold a specific immigration stamp, a brief note can help."
+    },
+    {
+      "key": "driving_licence",
+      "label": "Driving licence",
+      "guidance": "Optional. Include only if relevant to the role."
+    },
+    {
+      "key": "notice_period",
+      "label": "Notice period",
+      "guidance": "Optional. Some applicants mention availability."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic and research roles usually expect a longer CV listing publications, research and teaching."
+  },
+  "rules": [
+    {
+      "key": "reverse_chronological",
+      "title": "Reverse chronological order",
+      "guidance": "List your most recent role first, with clear month and year dates.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "achievements",
+      "title": "Focus on achievements",
+      "guidance": "Show results with figures you can verify rather than listing duties.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "references",
+      "title": "References",
+      "guidance": "'References available on request' is common; you do not need to list referees on the CV.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are optional",
+      "guidance": "Include optional personal details only if you are comfortable doing so. Never include religion or health information.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}

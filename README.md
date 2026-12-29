@@ -46,6 +46,7 @@
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [Local development](#local-development)
+- [Updating to the latest version](#updating-to-the-latest-version)
 - [Configuration](#configuration)
 - [Operations](#operations)
 - [Troubleshooting](#troubleshooting)
@@ -63,7 +64,7 @@
 | **16 templates** | 11 single-column ATS-oriented designs and 5 visual layouts, each with an ATS-friendly alternative. |
 | **Versions** | Automatic snapshots on every significant change, with compare, restore and origin tracking. |
 | **Job Match Studio** | Explainable, rule-based matching. Each requirement is marked *supported*, *partial* or *gap*, with evidence from your profile. |
-| **Country Lens** | Guidance for the US, UK, Canada, UAE, Germany, Netherlands, Australia, India and Saudi Arabia. Every suggestion has a reason, and you choose what to apply. |
+| **Country Lens** | Guidance for the US, UK, Canada, Australia, India; the Gulf (UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman); and Europe (Germany, Netherlands, France, Ireland, Spain, Italy, Switzerland, Sweden). Every suggestion has a reason, and you choose what to apply. |
 | **Quality Lab** | Checks contact details, headings, dates, gaps, weak phrasing, unverifiable claims and layout risk, and can re-read an export to confirm it parses. |
 | **Import** | DOCX, text-based PDF and TXT, with a confidence level per field. Nothing is saved until you confirm. |
 | **Export** | PDF, DOCX, plain text and JSON. |
@@ -202,6 +203,45 @@ MAIL_FROM_NAME=Roleprint
 </details>
 
 `.env` is never committed and never included in release bundles.
+
+## Updating to the latest version
+
+An update replaces only the application code. Your data lives outside the code, so you can carry it across untouched:
+
+| Keep | What it holds |
+| --- | --- |
+| `.env` | Settings, database credentials and `APP_KEY` (saved AI keys can't be decrypted without the same key) |
+| `storage/installed.lock` | Marks the site as installed, so the installer stays locked |
+| `storage/private/` | Uploaded files |
+| `storage/backups/` | Your backups |
+| `storage/roleprint.sqlite` | The database, **only** if you use SQLite (`DB_DRIVER=sqlite`). With MySQL the data stays in the database and isn't touched by the file swap. |
+
+Database updates only add the changes the new version needs. They never drop or reset existing data.
+
+### On cPanel (release zip)
+
+1. **Back up.** In *Admin → Backups*, click *Create backup now* and **download** it. Keep a copy of `.env` too, since backups don't include it.
+2. **Turn on maintenance mode** in *Admin → Overview*.
+3. **Extract the new version next to the old one.** Download `roleprint-<version>.zip` from the [latest release](https://github.com/mkamranr/roleprint-lamp/releases/latest), upload it to `/home/USER`, and extract it into `/home/USER/update`. This gives you `/home/USER/update/roleprint`. Don't extract over the live folder.
+4. **Copy your data across.** Copy each item in the table above from `/home/USER/roleprint` into `/home/USER/update/roleprint`. Enable *Show Hidden Files* to see `.env`.
+5. **Swap the folders.** Rename `/home/USER/roleprint` to `roleprint-old`, then move `/home/USER/update/roleprint` to `/home/USER/roleprint`. The subdomain still points at `roleprint/public`, so nothing else changes.
+6. **Update the database.** Sign in, open *Admin → Diagnostics* and click *Run database update* if it is offered. If it isn't offered, the new version has no database changes.
+7. **Check it.** Run *Test PDF & DOCX generation* in *Diagnostics*, open a resume and export a PDF.
+8. **Turn off maintenance mode.** Once you're happy, delete `roleprint-old` and the empty `update` folder.
+
+To undo an update, rename the folders back. If you already ran a database update, also restore the backup from step 1. See [RUNBOOK.md → Rolling back](RUNBOOK.md#rolling-back).
+
+### With SSH or a git checkout
+
+```bash
+cd /home/USER/roleprint
+php bin/console backup:create          # safety backup in storage/backups
+cp .env ~/roleprint.env.bak            # backups don't include .env
+git pull                                # or: git fetch --tags && git checkout vX.Y.Z
+php bin/console migrate                 # applies only new migrations
+```
+
+`git pull` leaves `.env`, the SQLite database, uploads and backups alone because git ignores them. Production dependencies are committed in `vendor/`, so you don't need to run Composer. To roll back, check out the previous tag and, if `migrate` applied anything, restore the backup with `php bin/console backup:restore FILE --force`.
 
 ## Operations
 

@@ -16,7 +16,9 @@ h1, h2, h3, p { margin: 0; }
 .section { margin-top: calc(11pt * __SCALE__); }
 .section-title { font-family: __HEADING_FONT__; font-size: 10.5pt; font-weight: 700; color: #0b1a3d; text-transform: uppercase; letter-spacing: .06em; padding-bottom: 3pt; border-bottom: 1px solid __ACCENT_MID__; margin-bottom: 6pt; page-break-after: avoid; }
 .summary { color: #26324a; }
-.entry { margin-bottom: calc(7pt * __SCALE__); page-break-inside: avoid; }
+.entry { margin-bottom: calc(7pt * __SCALE__); }
+.entry-whole, .entry-keep, .bullets li { page-break-inside: avoid; }
+.entry-tags { page-break-before: avoid; }
 .entry-head { width: 100%; border-collapse: collapse; }
 .entry-head td { padding: 0; vertical-align: baseline; }
 .eh-main { text-align: left; }
@@ -27,6 +29,7 @@ h1, h2, h3, p { margin: 0; }
 .entry-desc { margin-top: 2pt; color: #334155; }
 .bullets { margin: 3pt 0 0 0; padding-left: 13pt; }
 .bullets li { margin-bottom: 1.5pt; padding-left: 1pt; }
+.bullets-more { margin-top: 0; }
 .entry-tags, .entry-url { font-size: 8.6pt; color: #475569; margin-top: 2pt; }
 .entry-tags span { font-weight: 600; }
 .skill-line { margin-bottom: 2pt; }

@@ -1,0 +1,138 @@
+{
+  "code": "CH",
+  "name": "Switzerland",
+  "pack_version": "1.0.0",
+  "status": "draft",
+  "reviewed_at": null,
+  "source_note": "Initial guidance compiled from general career-service conventions; requires review against current local sources before release.",
+  "document_label": "CV",
+  "spelling": "en-GB",
+  "date_format": "m/Y",
+  "page_size": "A4",
+  "length_guidance": {
+    "early": "One page is usual.",
+    "mid": "One to two pages.",
+    "senior": "Two pages is common for senior roles.",
+    "note": "Two pages is common; supporting documents are often sent separately."
+  },
+  "section_order": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages",
+    "certifications",
+    "projects",
+    "publications",
+    "awards",
+    "volunteering"
+  ],
+  "section_labels": {
+    "summary": "Profile",
+    "experience": "Professional Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "awards": "Awards",
+    "volunteering": "Volunteering",
+    "publications": "Publications"
+  },
+  "photo": {
+    "policy": "optional",
+    "explanation": "Photos are still fairly common on Swiss CVs but are optional. You decide."
+  },
+  "personal_details": {
+    "avoid": [
+      "religion",
+      "number_of_children",
+      "health"
+    ],
+    "optional": [
+      "photo",
+      "date_of_birth",
+      "nationality",
+      "work_authorization",
+      "language_level",
+      "marital_status",
+      "driving_licence",
+      "notice_period"
+    ],
+    "explanation": "Swiss CVs traditionally include more personal details, such as nationality, permit type and date of birth. These remain your choice; religion and health are not needed."
+  },
+  "optional_fields": [
+    {
+      "key": "photo",
+      "label": "Photo",
+      "guidance": "Optional. If included, use a recent professional photo."
+    },
+    {
+      "key": "nationality",
+      "label": "Nationality",
+      "guidance": "Optional. Commonly included, often together with permit type."
+    },
+    {
+      "key": "work_authorization",
+      "label": "Work permit",
+      "guidance": "Optional. Many applicants state their permit type (e.g. B, C or G) or EU/EFTA citizenship."
+    },
+    {
+      "key": "date_of_birth",
+      "label": "Date of birth",
+      "guidance": "Optional. Traditionally common, but not required."
+    },
+    {
+      "key": "language_level",
+      "label": "Language proficiency",
+      "guidance": "Optional. Give levels for German, French, Italian or English on the CEFR scale."
+    },
+    {
+      "key": "notice_period",
+      "label": "Notice period",
+      "guidance": "Optional. Notice periods can be long; some applicants mention availability."
+    }
+  ],
+  "academic_cv": {
+    "separate_format": true,
+    "note": "Academic and research roles usually expect a longer CV listing publications, research and teaching."
+  },
+  "rules": [
+    {
+      "key": "reverse_chronological",
+      "title": "Reverse chronological order",
+      "guidance": "List your most recent role first, with month and year dates (e.g. 03/2021 to 06/2024).",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "language_levels",
+      "title": "State language levels",
+      "guidance": "Switzerland is multilingual; give your level in each relevant national language using the CEFR scale.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "certificates",
+      "title": "Supporting documents",
+      "guidance": "Employers may request work references (Arbeitszeugnisse / certificats de travail) and diplomas; follow the posting's instructions.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "no_gaps",
+      "title": "Account for gaps",
+      "guidance": "Briefly explain significant gaps in your timeline.",
+      "severity": "info",
+      "applies_to": "all"
+    },
+    {
+      "key": "personal_choice",
+      "title": "Personal details are optional",
+      "guidance": "Include optional personal details only if you are comfortable doing so. Never include religion or health information.",
+      "severity": "warning",
+      "applies_to": "all"
+    }
+  ],
+  "disclaimer": "General guidance only. Employer, sector, role and application instructions take precedence over these defaults."
+}
