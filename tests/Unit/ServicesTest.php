@@ -78,7 +78,9 @@ final class ServicesTest extends TestCase
     public function test_all_country_packs_are_valid(): void
     {
         $packs = CountryPacks::all();
-        $this->assertCount(9, $packs);
+        $codes = array_keys($packs);
+        sort($codes);
+        $this->assertSame(['AE', 'AU', 'BH', 'CA', 'CH', 'DE', 'ES', 'FR', 'GB', 'IE', 'IN', 'IT', 'KW', 'NL', 'OM', 'QA', 'SA', 'SE', 'US'], $codes);
         foreach ($packs as $code => $p) {
             foreach (['name', 'document_label', 'spelling', 'date_format', 'page_size', 'section_order', 'section_labels', 'photo', 'personal_details', 'rules', 'disclaimer'] as $key) {
                 $this->assertArrayHasKey($key, $p, "$code missing $key");
