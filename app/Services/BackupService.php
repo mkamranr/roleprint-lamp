@@ -79,7 +79,11 @@ final class BackupService
             throw new RuntimeException('The PHP zip extension is required for backups.');
         }
         $dir = $targetDir ?? self::dir();
-        $name = 'roleprint-backup-' . gmdate('Ymd-His') . ($tag === 'manual' ? '' : '-' . $tag) . '.zip';
+        $stem = 'roleprint-backup-' . gmdate('Ymd-His') . ($tag === 'manual' ? '' : '-' . $tag);
+        $name = $stem . '.zip';
+        for ($n = 2; is_file($dir . '/' . $name); $n++) {
+            $name = "$stem-$n.zip"; // two backups in the same second (e.g. a quick retry)
+        }
         $path = $dir . '/' . $name;
         $tmp = [];
         $zip = new ZipArchive();
