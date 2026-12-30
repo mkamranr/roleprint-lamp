@@ -145,6 +145,7 @@ $r->group(['auth', 'admin'], function (Router $r) {
     $r->get('/admin/updates', [UpdateController::class, 'index']);
     $r->post('/admin/updates/check', [UpdateController::class, 'check']);
     $r->post('/admin/updates/install', [UpdateController::class, 'install']);
+    $r->post('/admin/updates/next', [UpdateController::class, 'next']);
     $r->post('/admin/updates/undo', [UpdateController::class, 'undo']);
     $r->get('/admin/update/finish', [UpdateController::class, 'finish']);
     $r->post('/admin/maintenance', [AdminController::class, 'maintenance']);

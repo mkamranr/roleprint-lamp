@@ -67,6 +67,65 @@
   });
   if (location.hash === '#new') { const p = $('[data-panel="new-resume"]'); if (p) p.hidden = false; }
 
+  /* ---------- Admin → Updates: run the update step by step with a progress bar ---------- */
+  $$('[data-update-form]').forEach((form) => {
+    const box = $('[data-update-progress]');
+    if (!box) return;
+    const question = form.dataset.confirm;
+    form.removeAttribute('data-confirm'); // confirmed here instead, before any request
+    const bar = $('[data-update-bar]', box), label = $('[data-update-label]', box), pct = $('[data-update-percent]', box), err = $('[data-update-error]', box);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const show = (p) => {
+      const n = Math.max(0, Math.min(100, p.percent || 0));
+      bar.value = n; bar.textContent = n + '%'; pct.textContent = n + '%';
+      if (p.label) label.textContent = p.label;
+    };
+    const fail = (msg) => {
+      window.removeEventListener('beforeunload', guard);
+      err.hidden = false;
+      $('div', err).innerHTML = `${esc(msg)} <a href="">Reload the page</a>`;
+      label.textContent = 'The update did not complete.';
+    };
+    const guard = (e) => { e.preventDefault(); e.returnValue = ''; };
+    const post = async (url) => {
+      const res = await api(url, {});
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, data };
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (question && !window.confirm(question)) return;
+      form.hidden = true;
+      box.hidden = false;
+      window.addEventListener('beforeunload', guard);
+      let r;
+      try { r = await post(form.action); } catch (x) { fail('Could not reach the server. Nothing was changed.'); return; }
+      if (!r.ok) { fail(r.data.message || 'The update could not be started.'); return; }
+      const { next_url: nextUrl, finish_url: finishUrl } = r.data;
+      let p = r.data, misses = 0;
+      show(p);
+      // One step per request. A step that outlives the request (proxy time-out) keeps running on
+      // the server, so on a network error or "busy" answer we wait and ask again.
+      while (['started', 'backed_up', 'downloaded', 'unpacked'].includes(p.status)) {
+        try {
+          r = await post(nextUrl);
+          if (r.data && r.data.status) { p = r.data; misses = 0; } else { misses++; }
+        } catch (x) { misses++; }
+        if (misses > 20) { fail('Lost contact with the server. Reload this page to see where the update got to.'); return; }
+        if (p.busy || misses) await sleep(3000);
+        show(p);
+      }
+      if (p.status === 'installed') {
+        show({ percent: 95, label: 'Updating the database…' });
+        window.removeEventListener('beforeunload', guard);
+        location.href = finishUrl; // runs on the new code, then shows the result
+        return;
+      }
+      fail(p.error || 'The update did not complete.');
+    });
+  });
+
   /* ---------- Application Tracker: drag cards between stages ---------- */
   $$('[data-kanban]').forEach((board) => {
     const base = board.dataset.moveUrl;

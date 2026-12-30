@@ -34,6 +34,7 @@ final class UpdateController extends Controller
             'pendingFinish' => ($state['status'] ?? '') === 'installed',
             'failed' => ($state['status'] ?? '') === 'failed' ? $state : null,
             'undo' => Updater::undoable(),
+            'interrupted' => Updater::interrupted(),
             'enabled' => (bool) config('app.updates_enabled', true),
         ]);
     }
@@ -60,7 +61,17 @@ final class UpdateController extends Controller
             $release = Updater::available();
         }
         if (!$release) {
-            return $this->redirect('/admin/updates')->with('info', 'There is no newer version to install.');
+            return $request->wantsJson()
+                ? Response::json(['message' => 'There is no newer version to install.'], 422)
+                : $this->redirect('/admin/updates')->with('info', 'There is no newer version to install.');
+        }
+        // With JavaScript the page drives the steps one request at a time and shows progress.
+        if ($request->wantsJson()) {
+            try {
+                return Response::json(Updater::start($release) + ['next_url' => url('admin/updates/next'), 'finish_url' => url('admin/update/finish')]);
+            } catch (\Throwable $e) {
+                return Response::json(['message' => 'The update was not started. Reason: ' . $e->getMessage()], 422);
+            }
         }
         // Load what the rest of this request needs before the code folders are swapped.
         class_exists(Response::class);
@@ -74,6 +85,19 @@ final class UpdateController extends Controller
         }
         // The next request runs on the new code and finishes the job (database update, maintenance off).
         return $this->redirect('/admin/update/finish');
+    }
+
+    /** Runs one step of a started update (called repeatedly by the Updates page). */
+    public function next(Request $request): Response
+    {
+        class_exists(Response::class); // loaded before the swap step replaces the code
+        class_exists(Session::class);
+        try {
+            return Response::json(Updater::next());
+        } catch (\Throwable $e) {
+            error_log('Update step failed: ' . $e);
+            return Response::json(['status' => 'failed', 'percent' => 0, 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function finish(Request $request): Response

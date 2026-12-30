@@ -201,86 +201,201 @@ final class Updater
     }
 
     /**
-     * Steps 1–5: back up, download, verify, extract, maintenance on, swap the code.
-     * The caller must then send the admin to finish() in a new request, so it runs on the new code.
+     * The update runs as short steps, one per request, so no request comes near a time limit:
+     * status started → backed_up → downloaded → unpacked → installed (→ finish() → done).
+     * Each entry: the step that runs next, the label shown while it runs, and the progress after it.
      */
-    public static function install(array $release): array
+    private const STEPS = [
+        'started' => ['backup', 'Making a backup of the database and uploads…', 25],
+        'backed_up' => ['download', 'Downloading the release from GitHub…', 50],
+        'downloaded' => ['unpack', 'Checking the download and unpacking it…', 70],
+        'unpacked' => ['swap', 'Replacing the program files…', 85],
+    ];
+
+    /** Begins an update (or starts over after an interrupted one that had not changed anything). */
+    public static function start(array $release): array
     {
         $version = (string) ($release['version'] ?? '');
         if (!preg_match('/^\d+\.\d+\.\d+$/', $version) || !version_compare($version, self::current(), '>')) {
             throw new RuntimeException('There is no newer version to install.');
         }
-        $lock = fopen(self::work() . '/update.lock', 'c');
-        if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
-            throw new RuntimeException('Another update is already running.');
-        }
-        try {
+        return self::locked(function () use ($release, $version) {
             if ($problems = self::preflight($release)) {
                 throw new RuntimeException($problems[0]);
             }
-            @set_time_limit(900);
-            ignore_user_abort(true);
-            $root = self::root();
-            $from = self::current();
+            $old = self::state();
+            if ($old && isset(self::STEPS[$old['status'] ?? ''])) {
+                self::remove(self::work() . '/' . $old['dir']); // an interrupted attempt: nothing was changed yet
+            }
             $dir = self::work() . '/' . $version;
             self::remove($dir);
             mkdir($dir, 0750, true);
+            $state = ['status' => 'started', 'release' => $release, 'from' => self::current(), 'to' => $version, 'dir' => $version, 'started_at' => time()];
+            self::writeState($state);
+            return self::progress($state);
+        }, 'Another update is already running.');
+    }
 
-            // 1. Backup first: if anything goes wrong later, the data can be put back.
-            $backup = BackupService::create('preupdate');
-
-            // 2. Download and check the zip against the release's checksum file.
-            $zip = "$dir/roleprint-$version.zip";
-            self::download((string) $release['zip_url'], $zip);
-            $sums = self::get((string) $release['sums_url']);
-            if ($sums['status'] !== 200 || !preg_match('/^([a-f0-9]{64})\s+\*?' . preg_quote("roleprint-$version.zip", '/') . '\s*$/mi', $sums['body'], $m)) {
-                throw new RuntimeException('The release has no checksum for its zip, so it was not installed.');
+    /** Runs the next step. Returns progress; 'busy' => true when another request is running a step. */
+    public static function next(): array
+    {
+        $result = self::locked(function () {
+            $state = self::state();
+            $status = $state['status'] ?? '';
+            if (!isset(self::STEPS[$status])) {
+                return self::progress($state); // installed, failed, done: nothing to do here
             }
-            if (!hash_equals(strtolower($m[1]), (string) hash_file('sha256', $zip))) {
-                throw new RuntimeException('The downloaded file does not match the release checksum, so it was not installed. Try again later.');
-            }
-
-            // 3. Extract next to the app and check it is a complete Roleprint bundle.
-            self::extract($zip, "$dir/new");
-            $new = "$dir/new/roleprint";
-            if (trim((string) @file_get_contents("$new/VERSION")) !== $version || !is_file("$new/vendor/autoload.php") || !is_file("$new/public/index.php") || !is_dir("$new/app")) {
-                throw new RuntimeException('The downloaded zip is not a complete Roleprint ' . $version . ' bundle.');
-            }
-            @unlink($zip);
-
-            // 4. Keep visitors out while files change. Administrators can still sign in.
-            $wasMaintenance = Flags::enabled('maintenance');
-            Flags::set('maintenance', true);
-
-            // 5. Swap entry by entry; the journal lets an interrupted swap be undone.
-            mkdir("$dir/old", 0750);
-            $journal = [];
+            @set_time_limit(600);
+            ignore_user_abort(true); // a closed tab must not stop a step half-way
+            $dir = self::work() . '/' . $state['dir'];
+            $version = $state['to'];
             try {
-                foreach (scandir($new) ?: [] as $e) {
-                    if ($e === '.' || $e === '..' || in_array($e, self::KEEP, true)) {
-                        continue;
-                    }
-                    $had = file_exists("$root/$e") || is_link("$root/$e");
-                    $journal[] = ['entry' => $e, 'had' => $had];
-                    self::writeJson("$dir/journal.json", $journal);
-                    if ($had && !@rename("$root/$e", "$dir/old/$e")) {
-                        throw new RuntimeException("Could not move $e aside.");
-                    }
-                    if (self::$failAt === $e ||!@rename("$new/$e", "$root/$e")) {
-                        throw new RuntimeException("Could not put the new $e in place.");
-                    }
+                switch (self::STEPS[$status][0]) {
+                    case 'backup':
+                        // If anything goes wrong later, the data can be put back.
+                        $state = ['status' => 'backed_up', 'backup' => BackupService::create('preupdate')] + $state;
+                        break;
+                    case 'download':
+                        $zip = "$dir/roleprint-$version.zip";
+                        self::download((string) $state['release']['zip_url'], $zip);
+                        $sums = self::get((string) $state['release']['sums_url']);
+                        if ($sums['status'] !== 200 || !preg_match('/^([a-f0-9]{64})\s+\*?' . preg_quote("roleprint-$version.zip", '/') . '\s*$/mi', $sums['body'], $m)) {
+                            throw new RuntimeException('The release has no checksum for its zip, so it was not installed.');
+                        }
+                        if (!hash_equals(strtolower($m[1]), (string) hash_file('sha256', $zip))) {
+                            throw new RuntimeException('The downloaded file does not match the release checksum, so it was not installed. Try again later.');
+                        }
+                        $state = ['status' => 'downloaded'] + $state;
+                        break;
+                    case 'unpack':
+                        $zip = "$dir/roleprint-$version.zip";
+                        self::extract($zip, "$dir/new");
+                        $new = "$dir/new/roleprint";
+                        if (trim((string) @file_get_contents("$new/VERSION")) !== $version || !is_file("$new/vendor/autoload.php") || !is_file("$new/public/index.php") || !is_dir("$new/app")) {
+                            throw new RuntimeException('The downloaded zip is not a complete Roleprint ' . $version . ' bundle.');
+                        }
+                        @unlink($zip);
+                        $state = ['status' => 'unpacked'] + $state;
+                        break;
+                    case 'swap':
+                        $state = self::swap($state, $dir);
+                        break;
                 }
-                self::copyMissing("$new/storage", "$root/storage"); // new protective files or folders only
             } catch (\Throwable $e) {
-                self::restoreCode($dir);
-                Flags::set('maintenance', $wasMaintenance);
-                throw $e;
+                if ($status !== 'unpacked') {
+                    self::remove($dir); // nothing outside storage/updates was touched
+                }
+                error_log('Update to ' . $version . ' failed: ' . $e);
+                $state = ['status' => 'failed', 'error' => $e->getMessage(), 'changed' => false, 'failed_at' => time()] + $state;
+                self::writeState($state);
+                return self::progress($state);
             }
-            self::writeState(['status' => 'installed', 'from' => $from, 'to' => $version, 'backup' => $backup, 'dir' => $version, 'maintenance_before' => $wasMaintenance, 'installed_at' => time()]);
-            if (function_exists('opcache_reset')) {
-                @opcache_reset();
+            self::writeState($state);
+            return self::progress($state);
+        }, null);
+        return $result ?? (['busy' => true] + self::progress(self::state()));
+    }
+
+    /** Swaps the code: maintenance on, entry by entry with a journal; on failure the old code goes back. */
+    private static function swap(array $state, string $dir): array
+    {
+        $root = self::root();
+        $new = "$dir/new/roleprint";
+        // Keep visitors out while files change. Administrators can still sign in.
+        $wasMaintenance = Flags::enabled('maintenance');
+        Flags::set('maintenance', true);
+        self::remove("$dir/old");
+        mkdir("$dir/old", 0750);
+        $journal = [];
+        try {
+            foreach (scandir($new) ?: [] as $e) {
+                if ($e === '.' || $e === '..' || in_array($e, self::KEEP, true)) {
+                    continue;
+                }
+                $had = file_exists("$root/$e") || is_link("$root/$e");
+                $journal[] = ['entry' => $e, 'had' => $had];
+                self::writeJson("$dir/journal.json", $journal);
+                if ($had && !@rename("$root/$e", "$dir/old/$e")) {
+                    throw new RuntimeException("Could not move $e aside.");
+                }
+                if (self::$failAt === $e || !@rename("$new/$e", "$root/$e")) {
+                    throw new RuntimeException("Could not put the new $e in place.");
+                }
             }
-            return ['from' => $from, 'to' => $version, 'backup' => $backup];
+            self::copyMissing("$new/storage", "$root/storage"); // new protective files or folders only
+        } catch (\Throwable $e) {
+            self::restoreCode($dir);
+            Flags::set('maintenance', $wasMaintenance);
+            throw $e;
+        }
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+        return ['status' => 'installed', 'maintenance_before' => $wasMaintenance, 'installed_at' => time()] + $state;
+    }
+
+    /** What the progress bar shows for a state. */
+    public static function progress(?array $state): array
+    {
+        $status = (string) ($state['status'] ?? '');
+        $percent = ['started' => 5, 'backed_up' => 25, 'downloaded' => 50, 'unpacked' => 70, 'installed' => 90, 'done' => 100][$status] ?? 0;
+        $label = self::STEPS[$status][1] ?? match ($status) {
+            'installed' => 'Updating the database…',
+            'done' => 'Finished.',
+            'failed' => 'The update did not complete.',
+            default => '',
+        };
+        $out = ['status' => $status, 'percent' => $percent, 'label' => $label, 'to' => $state['to'] ?? null];
+        if ($status === 'failed') {
+            $out['error'] = ($state['changed'] ?? true) === false
+                ? 'The update was not installed and the site is unchanged. Reason: ' . ($state['error'] ?? 'unknown')
+                : (string) ($state['error'] ?? 'unknown');
+        }
+        return $out;
+    }
+
+    /** True while an attempt stopped before any program file changed (it can simply be started again). */
+    public static function interrupted(): bool
+    {
+        $status = self::state()['status'] ?? '';
+        return isset(self::STEPS[$status]);
+    }
+
+    /**
+     * All steps up to the swap in one go (no-JavaScript fallback and tests).
+     * The caller must then send the admin to finish() in a new request, so it runs on the new code.
+     */
+    public static function install(array $release): array
+    {
+        $p = self::start($release);
+        while (isset(self::STEPS[$p['status']])) {
+            $p = self::next();
+            if (!empty($p['busy'])) {
+                throw new RuntimeException('Another update is already running.');
+            }
+        }
+        if ($p['status'] !== 'installed') {
+            throw new RuntimeException((string) (self::state()['error'] ?? 'The update did not complete.'));
+        }
+        $state = self::state();
+        return ['from' => $state['from'], 'to' => $state['to'], 'backup' => $state['backup']];
+    }
+
+    /** Runs $fn under the update lock; returns null (or throws $busyMessage) when it is held. */
+    private static function locked(callable $fn, ?string $busyMessage): mixed
+    {
+        $lock = fopen(self::work() . '/update.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+            if ($lock) {
+                fclose($lock);
+            }
+            if ($busyMessage !== null) {
+                throw new RuntimeException($busyMessage);
+            }
+            return null;
+        }
+        try {
+            return $fn();
         } finally {
             flock($lock, LOCK_UN);
             fclose($lock);

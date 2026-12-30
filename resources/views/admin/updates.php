@@ -13,7 +13,15 @@
 <?php endif ?>
 
 <?php if ($failed): ?>
+  <?php if (($failed['changed'] ?? true) === false): ?>
+  <div class="alert alert-error"><?= icon('alert-circle') ?><div><b>The last attempt to update to <?= e($failed['to']) ?> did not complete.</b> The site was not changed. Reason: <?= e($failed['error'] ?? 'unknown') ?>. You can try again.</div></div>
+  <?php else: ?>
   <div class="alert alert-error"><?= icon('alert-circle') ?><div><b>The update to <?= e($failed['to']) ?> failed</b> and version <?= e($failed['from']) ?> was put back<?= !empty($failed['restored']) ? ', with the data from the backup made just before' : '' ?>. Reason: <?= e($failed['error'] ?? 'unknown') ?>. Details are in the <a href="<?= url('admin/logs') ?>">error log</a>. If the site is still in maintenance mode, turn it off in <a href="<?= url('admin') ?>">Overview</a>.</div></div>
+  <?php endif ?>
+<?php endif ?>
+
+<?php if ($interrupted): ?>
+  <div class="alert alert-info"><?= icon('info') ?><div>An earlier update attempt stopped before any files were changed. Click <b>Update now</b> to start again.</div></div>
 <?php endif ?>
 
 <?php if ($cache['error'] && !$release): ?>
@@ -33,7 +41,7 @@
     <ol class="small text-2">
       <li>A backup of the database and uploaded files is made (Admin → Backups, “Before update”).</li>
       <li>The release is downloaded from GitHub and checked against its published checksum.</li>
-      <li>The site goes into maintenance mode for about a minute. You stay signed in.</li>
+      <li>The site goes into maintenance mode for a few seconds while the program files are replaced. You stay signed in.</li>
       <li>The program files are replaced. Your <code>.env</code> settings, uploads, backups and the database are not touched.</li>
       <li>The database update runs, and maintenance mode is turned off.</li>
     </ol>
@@ -42,8 +50,14 @@
     <?php if ($problems): ?>
       <div class="alert alert-warning"><?= icon('alert') ?><div><b>This server can’t update itself yet:</b><ul class="mb-0"><?php foreach ($problems as $p): ?><li><?= e($p) ?></li><?php endforeach ?></ul></div></div>
     <?php else: ?>
-      <form method="post" action="<?= url('admin/updates/install') ?>" data-confirm="Update to Roleprint <?= e($release['version']) ?> now? A backup is made first and the site is in maintenance mode for about a minute. Keep this page open until it finishes."><?= csrf_field() ?>
+      <form method="post" action="<?= url('admin/updates/install') ?>" data-update-form data-confirm="Update to Roleprint <?= e($release['version']) ?> now? A backup is made first and the site is in maintenance mode for a few seconds while files are replaced."><?= csrf_field() ?>
         <button class="btn btn-primary" type="submit"><?= icon('download', 15) ?> Update now</button></form>
+      <div class="update-progress" data-update-progress hidden>
+        <div class="row" style="justify-content:space-between;align-items:baseline"><strong data-update-label>Starting…</strong><span class="small muted" data-update-percent>0%</span></div>
+        <progress max="100" value="0" data-update-bar aria-label="Update progress">0%</progress>
+        <p class="small muted mb-0">Please keep this page open. The site keeps working until the files are replaced, which takes a few seconds; then the page reloads by itself.</p>
+        <div class="alert alert-error mt-2" data-update-error role="alert" hidden><?= icon('alert-circle') ?><div></div></div>
+      </div>
     <?php endif ?>
   </div>
 <?php elseif ($enabled && !$cache['error']): ?>

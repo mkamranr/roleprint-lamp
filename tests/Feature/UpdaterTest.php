@@ -272,12 +272,81 @@ final class UpdaterTest extends TestCase
         }
     }
 
+    public function test_the_page_runs_the_update_in_short_steps_with_progress(): void
+    {
+        $this->release('0.8.0');
+        Updater::check();
+        $admin = $this->admin();
+        $this->assertStringContainsString('data-update-progress', $this->call('GET', '/admin/updates', as: $admin)->body);
+
+        $start = json_decode($this->call('POST', '/admin/updates/install', as: $admin, json: [])->body, true);
+        $this->assertSame('started', $start['status']);
+        $this->assertStringEndsWith('/admin/updates/next', $start['next_url']);
+        $this->assertStringEndsWith('/admin/update/finish', $start['finish_url']);
+        $this->assertSame('0.7.0', trim((string) file_get_contents($this->root . '/VERSION')), 'starting changes nothing');
+
+        $seen = [];
+        $last = $start['percent'];
+        for ($i = 0; $i < 6; $i++) {
+            $p = json_decode($this->call('POST', '/admin/updates/next', as: $admin, json: [])->body, true);
+            $seen[] = $p['status'];
+            $this->assertGreaterThanOrEqual($last, $p['percent']);
+            $last = $p['percent'];
+            if ($p['status'] === 'backed_up' || $p['status'] === 'downloaded') {
+                $this->assertFalse(Flags::enabled('maintenance'), 'the site stays up until the files are swapped');
+            }
+            if ($p['status'] === 'installed') {
+                break;
+            }
+        }
+        $this->assertSame(['backed_up', 'downloaded', 'unpacked', 'installed'], $seen);
+        $this->assertTrue(Flags::enabled('maintenance'));
+        $this->assertSame('0.8.0', trim((string) file_get_contents($this->root . '/VERSION')));
+
+        $this->call('GET', '/admin/update/finish', as: $admin);
+        $this->assertSame('done', Updater::state()['status']);
+        $this->assertFalse(Flags::enabled('maintenance'));
+    }
+
+    public function test_a_failed_step_leaves_the_site_unchanged_and_can_be_retried(): void
+    {
+        $this->release('0.8.0');
+        $good = $this->checksum;
+        $this->checksum = str_repeat('b', 64);
+        Updater::check();
+        $admin = $this->admin();
+        $this->call('POST', '/admin/updates/install', as: $admin, json: []);
+        $this->call('POST', '/admin/updates/next', as: $admin, json: []); // backup
+        $p = json_decode($this->call('POST', '/admin/updates/next', as: $admin, json: [])->body, true); // download
+        $this->assertSame('failed', $p['status']);
+        $this->assertStringContainsString('site is unchanged', $p['error']);
+        $this->assertSame('0.7.0', trim((string) file_get_contents($this->root . '/VERSION')));
+        $this->assertFalse(Flags::enabled('maintenance'));
+        $this->assertStringContainsString('did not complete', $this->call('GET', '/admin/updates', as: $admin)->body);
+
+        // An attempt that stopped half-way (tab closed) is noted and simply starts over.
+        $this->checksum = $good;
+        $this->call('POST', '/admin/updates/install', as: $admin, json: []);
+        $this->call('POST', '/admin/updates/next', as: $admin, json: []);
+        $this->assertTrue(Updater::interrupted());
+        $this->assertStringContainsString('stopped before any files were changed', $this->call('GET', '/admin/updates', as: $admin)->body);
+        Updater::install(Updater::available());
+        $this->assertSame('installed', Updater::state()['status']);
+    }
+
+    public function test_hidden_elements_stay_hidden_whatever_their_display_style(): void
+    {
+        // The tracker's error box (.alert, display:flex) showed although it had the hidden attribute.
+        $this->assertMatchesRegularExpression('/\[hidden\]\s*\{\s*display:\s*none\s*!important/', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'));
+    }
+
     public function test_only_admins_can_use_updates(): void
     {
         $u = $this->user('u@example.com');
         $this->assertSame(403, $this->call('GET', '/admin/updates', as: $u)->status);
         $this->assertSame(403, $this->call('POST', '/admin/updates/check', as: $u)->status);
         $this->assertSame(403, $this->call('POST', '/admin/updates/install', as: $u)->status);
+        $this->assertSame(403, $this->call('POST', '/admin/updates/next', as: $u)->status);
         $this->assertSame(403, $this->call('POST', '/admin/updates/undo', as: $u)->status);
         $this->assertSame(403, $this->call('GET', '/admin/update/finish', as: $u)->status);
     }
