@@ -9,7 +9,7 @@ Throughout, `USER` means your cPanel username and `example.com` means your domai
 ## What you need
 
 - A host with **PHP 8.2 or newer** and **MySQL or MariaDB**. Any cPanel host from the last few years qualifies.
-- The file `roleprint-0.7.0.zip` (about 50 MB), or the GitHub repository (see step 2).
+- The file `roleprint-0.7.0.zip` (about 15 MB), or the GitHub repository (see step 2).
 
 ## 1. Set the PHP version and extensions
 
