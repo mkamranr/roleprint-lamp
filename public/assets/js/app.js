@@ -63,9 +63,133 @@
     const form = e.target.closest('form[data-confirm]');
     if (form && !window.confirm(form.dataset.confirm)) e.preventDefault();
     const btn = e.submitter;
-    if (!e.defaultPrevented && btn && !form?.hasAttribute('target')) setTimeout(() => btn.classList.add('is-busy'), 0);
+    if (!e.defaultPrevented && btn && !form?.hasAttribute('target') && e.target.getAttribute('method') !== 'dialog') setTimeout(() => btn.classList.add('is-busy'), 0);
   });
   if (location.hash === '#new') { const p = $('[data-panel="new-resume"]'); if (p) p.hidden = false; }
+
+  /* ---------- Application Tracker: drag cards between stages ---------- */
+  $$('[data-kanban]').forEach((board) => {
+    const base = board.dataset.moveUrl;
+    const errorBox = $('[data-kanban-error]');
+    const live = $('[data-kanban-status]');
+    const dlg = $('[data-applied-dialog]');
+    const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+    let dragged = null, justDragged = false;
+
+    const refresh = () => $$('.kanban-col', board).forEach((col) => {
+      const n = $$('.app-card', col).length;
+      $('[data-count]', col).textContent = n;
+      $('[data-empty]', col).hidden = n > 0;
+    });
+    const syncSelect = (card, status) => {
+      const sel = $('select[name="status"]', card);
+      if (!sel) return;
+      $$('option', sel).forEach((o) => {
+        o.textContent = o.value === status ? 'Move to…' : $(`.kanban-col[data-status="${o.value}"]`, board).dataset.label;
+      });
+      sel.value = status;
+    };
+
+    // Moving into Applied without a date: ask for it (today is filled in).
+    const askDate = (card) => new Promise((resolve) => {
+      if (!dlg || typeof dlg.showModal !== 'function') { resolve(today()); return; }
+      const input = $('[data-applied-date]', dlg);
+      input.value = today();
+      input.max = today();
+      $('[data-applied-for]', dlg).textContent = card.dataset.title || '';
+      dlg.returnValue = '';
+      dlg.addEventListener('close', () => {
+        const v = dlg.returnValue;
+        resolve(v === 'today' ? today() : v === 'date' ? (input.value || today()) : null);
+      }, { once: true });
+      dlg.showModal();
+      input.focus();
+    });
+
+    async function move(card, status) {
+      const from = card.closest('.kanban-col');
+      const to = $(`.kanban-col[data-status="${status}"]`, board);
+      if (!to || from === to) return;
+      const body = { status };
+      if (status === 'applied' && !card.dataset.appliedAt) {
+        const date = await askDate(card);
+        if (date === null) { syncSelect(card, from.dataset.status); return; } // cancelled: stays where it was
+        body.applied_at = date;
+      }
+      const next = card.nextElementSibling;
+      $('[data-drop]', to).prepend(card); // optimistic; the newest change goes on top
+      refresh();
+      errorBox.hidden = true;
+      let ok = false, data = {};
+      try {
+        const res = await api(`${base}/${card.dataset.id}/status`, body);
+        data = await res.json().catch(() => ({}));
+        ok = res.ok && data.ok;
+      } catch (e) { ok = false; }
+      if (!ok) {
+        $('[data-drop]', from).insertBefore(card, next && next.parentNode === $('[data-drop]', from) ? next : $('[data-empty]', from));
+        refresh();
+        syncSelect(card, from.dataset.status);
+        const msg = data.errors ? Object.values(data.errors).flat()[0] : null;
+        $('div', errorBox).textContent = msg || 'Couldn’t move that application. Please try again.';
+        errorBox.hidden = false;
+        return;
+      }
+      if (data.applied_at) card.dataset.appliedAt = data.applied_at;
+      syncSelect(card, status);
+      live.textContent = `Moved to ${to.dataset.label}.`;
+    }
+
+    board.addEventListener('dragstart', (e) => {
+      const card = e.target.closest('.app-card');
+      if (!card) return;
+      dragged = card;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', card.dataset.id);
+    });
+    board.addEventListener('dragend', () => {
+      if (dragged) dragged.classList.remove('dragging');
+      dragged = null;
+      $$('.drop-target', board).forEach((c) => c.classList.remove('drop-target'));
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 50);
+    });
+    board.addEventListener('dragover', (e) => {
+      const col = e.target.closest('.kanban-col');
+      if (!dragged || !col) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      $$('.drop-target', board).forEach((c) => { if (c !== col) c.classList.remove('drop-target'); });
+      col.classList.add('drop-target');
+    });
+    board.addEventListener('dragleave', (e) => {
+      const col = e.target.closest('.kanban-col');
+      if (col && !col.contains(e.relatedTarget)) col.classList.remove('drop-target');
+    });
+    board.addEventListener('drop', (e) => {
+      const col = e.target.closest('.kanban-col');
+      if (!dragged || !col) return;
+      e.preventDefault();
+      col.classList.remove('drop-target');
+      move(dragged, col.dataset.status);
+    });
+    // A drag that ends over the card itself must not open it.
+    board.addEventListener('click', (e) => { if (justDragged && e.target.closest('.app-card-link')) e.preventDefault(); });
+
+    // "Move to" menu: keyboard, screen readers and touch screens.
+    $$('[data-move-submit]', board).forEach((b) => { b.hidden = true; });
+    board.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-move-form] select');
+      if (sel) move(sel.closest('.app-card'), sel.value);
+    });
+    board.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-move-form]');
+      if (!form) return;
+      e.preventDefault();
+      move(form.closest('.app-card'), $('select', form).value);
+    });
+  });
 
   // Character counters
   $$('[data-counter]').forEach((el) => {

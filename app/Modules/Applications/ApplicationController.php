@@ -74,6 +74,31 @@ final class ApplicationController extends Controller
         return $this->redirect("/applications/{$app['id']}")->with('success', 'Application saved.');
     }
 
+    /** Changes only the status (drag and drop on the board, or the card's "Move to" menu). */
+    public function move(Request $request, string $id): Response
+    {
+        $app = $this->find((int) $id);
+        $in = Validator::validate(
+            ['status' => (string) $request->input('status', ''), 'applied_at' => (string) $request->input('applied_at', '')],
+            ['status' => 'required|in:' . implode(',', array_keys(self::STATUSES)), 'applied_at' => 'date'],
+            ['applied_at' => 'Date applied']
+        );
+        $status = $in['status'];
+        $changes = ['status' => $status];
+        if ($status === 'applied' && !$app['applied_at']) {
+            $changes['applied_at'] = $in['applied_at'] ?: date('Y-m-d'); // the date the user picked, or today
+        }
+        if ($status !== $app['status']) {
+            Database::update('applications', $changes + ['updated_at' => now()], ['id' => $app['id'], 'user_id' => $this->uid()]);
+            Audit::log('application.moved', 'application', (int) $app['id'], ['from' => $app['status'], 'to' => $status]);
+        }
+        $label = self::STATUSES[$status];
+        if ($request->wantsJson()) {
+            return Response::json(['ok' => true, 'status' => $status, 'label' => $label, 'applied_at' => $changes['applied_at'] ?? $app['applied_at']]);
+        }
+        return $this->redirect('/applications')->with('success', "Moved “{$app['job_title']}” to $label.");
+    }
+
     public function destroy(Request $request, string $id): Response
     {
         $app = $this->find((int) $id);

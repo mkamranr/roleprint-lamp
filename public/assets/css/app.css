@@ -355,6 +355,17 @@ legend { font-weight: 600; margin-bottom: 8px; }
 .app-card:hover { text-decoration: none; border-color: var(--primary-soft-2); }
 .app-card strong { display: block; font-size: .9rem; }
 .app-card span { display: block; margin-top: 2px; font-size: .8rem; color: var(--muted); }
+.kanban-col { display: flex; flex-direction: column; transition: background-color .15s, outline-color .15s; }
+.kanban-list { flex: 1; min-height: 80px; }
+.kanban-col.drop-target { background: var(--primary-soft); outline: 2px dashed var(--primary); outline-offset: -2px; }
+.app-card[draggable="true"] { cursor: grab; }
+.app-card.dragging { opacity: .45; cursor: grabbing; }
+.app-card-link { display: block; color: inherit; }
+.app-card-link:hover { text-decoration: none; }
+.app-card-link:hover strong { color: var(--primary); }
+.app-card-move { display: flex; gap: 6px; margin-top: 8px; }
+.app-card-move .select { height: 28px; font-size: .75rem; padding: 0 26px 0 8px; flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .kanban-col { transition: none; } }
 
 /* ---------- Editor ---------- */
 .is-editor .content { max-width: none; padding: 0; }

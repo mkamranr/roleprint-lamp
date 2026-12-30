@@ -119,6 +119,7 @@ $r->group(['auth', 'onboarded'], function (Router $r) {
     $r->get('/applications/{id}', [ApplicationController::class, 'show']);
     $r->post('/applications/{id}', [ApplicationController::class, 'update']);
     $r->post('/applications/{id}/delete', [ApplicationController::class, 'destroy']);
+    $r->post('/applications/{id}/status', [ApplicationController::class, 'move']);
 
     // Settings
     $r->get('/settings', [SettingsController::class, 'show']);
