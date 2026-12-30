@@ -14,6 +14,7 @@ final class Kernel
     public function handle(Request $request): Response
     {
         try {
+            \App\Services\Updater::autoMigrate(); // after a manual upload: bring the database up to date once
             Session::start($request->isSecure());
             $match = $this->router->match($request->method, $request->path);
             if ($match === null) {

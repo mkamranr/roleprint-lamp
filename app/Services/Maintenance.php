@@ -48,6 +48,11 @@ final class Maintenance
                 }
             }
         }
+        // Look for a new release so administrators see it; nothing is installed without their click.
+        if (config('app.updates_enabled', true) && !defined('ROLEPRINT_TESTING')) {
+            Updater::checkQuietly();
+        }
+
         $summary = ['uploads_deleted' => count($expired), 'tokens' => $tokens, 'rate_limits' => $limits, 'backup' => $backup];
         Audit::log('cron.run', null, null, $summary, null);
         return $summary;

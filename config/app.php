@@ -17,6 +17,9 @@ return [
     'backup_daily' => (bool) env('BACKUP_DAILY', true),
     'backup_keep' => (int) env('BACKUP_KEEP', 7),
     'backup_password' => (string) env('BACKUP_PASSWORD', ''),
+    // Updates (Admin → Updates): releases are looked up on GitHub; an admin clicks to install
+    'updates_enabled' => (bool) env('UPDATES_ENABLED', true),
+    'update_repo' => (string) env('UPDATE_REPO', 'mkamranr/roleprint-lamp'),
     'support_email' => env('SUPPORT_EMAIL', ''),
     'operator_name' => env('OPERATOR_NAME', ''),
     'legal_updated' => env('LEGAL_UPDATED', '18 December 2026'),

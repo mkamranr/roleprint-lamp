@@ -55,6 +55,9 @@ $items = [
             <?php if ($user && !$user['email_verified_at'] && empty($bodyClass)): ?>
                 <div class="alert alert-info"><?= icon('mail') ?><div>Please verify your email address (<?= e($user['email']) ?>). <form class="inline-form" method="post" action="<?= url('verify-email/resend') ?>"><?= csrf_field() ?><button class="btn btn-ghost btn-sm" type="submit">Resend link</button></form></div></div>
             <?php endif ?>
+            <?php if (empty($bodyClass) && \App\Core\Auth::isAdmin() && ($title ?? '') !== 'Updates' &&($upd = \App\Services\Updater::available())): ?>
+                <div class="alert alert-info" data-update-banner><?= icon('download') ?><div>Roleprint <?= e($upd['version']) ?> is available. <a href="<?= url('admin/updates') ?>">See what’s new and update</a></div></div>
+            <?php endif ?>
             <?php if (empty($bodyClass)) { include __DIR__ . '/../partials/flash.php'; } ?>
             <?= $content ?>
         </main>

@@ -106,11 +106,18 @@ Smoke test, about 3 minutes:
 
 ## Rolling back
 
-**If the update did not include a database update:**
+**If you updated from Admin → Updates:** click **Undo update** on that page (available for 7 days). If the update changed the database, the backup made just before it is restored as well, so changes users made since the update are lost.
+
+If an update was interrupted (for example the server stopped half-way):
+- the previous files are in `storage/updates/<version>/old/`;
+- `storage/updates/<version>/journal.json` lists which top-level folders and files were swapped;
+- move those entries from the `old` folder back into `roleprint/`, restore the "Before update" backup if the database had been updated, delete `storage/updates/state.json` and turn maintenance mode off.
+
+**If you updated by hand and the update did not include a database update:**
 1. Rename the folders back: `roleprint` → `roleprint-bad` and `roleprint-old` → `roleprint`.
 2. Turn maintenance mode off.
 
-**If you already ran a database update:**
+**If you updated by hand and a database update ran:**
 1. Turn maintenance mode on.
 2. Rename the folders back, as above.
 3. Restore the backup you made before the update (Admin → Backups).

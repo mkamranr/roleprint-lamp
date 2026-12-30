@@ -185,6 +185,28 @@ Your host's own cPanel backups are a good second layer. To restore, see `RUNBOOK
 
 ## Updating to a new version
 
+### From the Admin Console (recommended)
+
+The daily cron job checks GitHub for a new release. When there is one, administrators see "Roleprint X.Y.Z is available" at the top of every page.
+
+1. Open **Admin → Updates**, read what's new and click **Update now**. Keep the page open; it takes about a minute.
+2. The app then:
+   - makes a backup ("Before update" in Admin → Backups);
+   - downloads the release and checks its checksum;
+   - turns on maintenance mode;
+   - replaces the program files;
+   - runs the database update;
+   - turns maintenance mode off.
+
+   `.env`, uploads, backups and the database are never replaced.
+3. If anything fails, the previous version is put back automatically, and the data too if the database had already changed. For 7 days you can also click **Undo update** on the same page.
+
+This needs PHP to be able to write to the `roleprint` folder (the normal cPanel setup), the `zip` and `curl` extensions, and outbound HTTPS to github.com. The Updates page says what is missing if any of these isn't true. It is not available for the fallback layout or for copies installed with Git (use **Pull** in cPanel's Git Version Control instead). To turn it off, set `UPDATES_ENABLED=false` in `.env`.
+
+After any update, including a manual one, the first page load applies database changes by itself, after making a backup. You no longer need to remember **Run database update**; it stays in Diagnostics just in case.
+
+### By hand
+
 1. In **Admin → Backups**, click **Create backup now** and download it. In **Admin → Overview**, turn on **maintenance mode**.
 2. Upload the new zip to your home folder. Extract it into a new folder, `/home/USER/update`, by typing that path in the Extract dialog. You now have `/home/USER/update/roleprint`.
 3. Copy these from `/home/USER/roleprint` into `/home/USER/update/roleprint`:

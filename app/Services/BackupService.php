@@ -47,7 +47,7 @@ final class BackupService
                 'name' => $name,
                 'size' => (int) filesize($f),
                 'created' => (int) filemtime($f),
-                'kind' => str_contains($name, '-auto') ? 'Automatic' : (str_contains($name, '-prerestore') ? 'Before restore' : 'Manual'),
+                'kind' => str_contains($name, '-auto') ? 'Automatic' : (str_contains($name, '-prerestore') ? 'Before restore' : (str_contains($name, '-preupdate') ? 'Before update' : 'Manual')),
             ];
         }
         usort($out, fn ($a, $b) => $b['created'] <=> $a['created'] ?: strcmp($b['name'], $a['name']));
@@ -72,7 +72,7 @@ final class BackupService
         return array_values(array_diff($tables, self::SKIP_TABLES));
     }
 
-    /** Creates a backup and returns its file name. $tag: manual | auto | prerestore. */
+    /** Creates a backup and returns its file name. $tag: manual | auto | prerestore | preupdate. */
     public static function create(string $tag = 'manual', ?string $targetDir = null): string
     {
         if (!class_exists(ZipArchive::class)) {

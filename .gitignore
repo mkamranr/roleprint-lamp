@@ -10,6 +10,9 @@
 /storage/backups/
 /storage/installed.lock
 /storage/install-code.txt
+/storage/updates/
+/storage/migrated-version
+/storage/migrate.lock
 
 # Build output and caches
 /dist/

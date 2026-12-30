@@ -23,7 +23,7 @@ tar -C "$ROOT" -cf - \
   --exclude='./storage/*.sqlite*' --exclude='./storage/sessions/sess_*' \
   --exclude='./storage/cache/*' --exclude='./storage/logs/*.log' \
   --exclude='./storage/private/uploads/*' --exclude='./storage/exports/*' \
-  --exclude='./storage/backups' --exclude='./storage/installed.lock' --exclude='./storage/install-code.txt' \
+  --exclude='./storage/backups' --exclude='./storage/updates' --exclude='./storage/migrated-version' --exclude='./storage/migrate.lock' --exclude='./storage/installed.lock' --exclude='./storage/install-code.txt' \
   . | tar -C "$STAGE" -xf -
 
 # Keep the protective files in runtime folders.
