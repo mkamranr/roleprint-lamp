@@ -390,7 +390,8 @@ final class JobMatchController extends Controller
         if ($aiApplied) {
             Audit::log('ai.accepted', 'resume', $resumeId, ['action' => 'job_match', 'count' => $aiApplied]);
         }
-        return $this->redirect("/resumes/$resumeId/edit")->with('success', 'Tailored version created. Your master profile was not changed.' . ($resumeOnly ? ' Your resume-only answers are in this version only (they stay there even after “Refresh from profile”).' : ''));
+        $resumeCoverage = (int) JobMatcher::matchContent($analysis, $content)['coverage'];
+        return $this->redirect("/resumes/$resumeId/edit")->with('success', "Tailored version created. This resume now matches $resumeCoverage% of the job description (your profile alone: {$report['coverage_score']}%). Your master profile was not changed." . ($resumeOnly ? ' Your resume-only answers are in this version only (they stay there even after “Refresh from profile”).' : ''));
     }
 
     private function load(int $uid, int $id): array

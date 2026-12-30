@@ -13,6 +13,8 @@ use App\Core\Session;
 use App\Modules\Controller;
 use App\Services\AI\AIException;
 use App\Services\AI\AIService;
+use App\Services\GapAnswers;
+use App\Services\ProfileRepository;
 use App\Services\ResumeRepository;
 
 /**
@@ -57,6 +59,26 @@ final class AIController extends Controller
             $by = fn ($status) => array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($i['status'] ?? '') === $status)));
             $declined = array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($stored['answers'][mb_strtolower((string) $i['requirement'])] ?? '') === 'no')));
             $input = ['job_description' => $jd['description_text'], 'job_title' => $jd['job_title'], 'company' => (string) $jd['company'], 'gaps' => $by('gap'), 'partial' => $by('partial'), 'declined' => $declined, 'resume_answers' => array_values($stored['resume_answers'] ?? []), 'found' => array_values(array_map(fn ($i) => (string) $i['requirement'], array_filter($items, fn ($i) => ($i['type'] ?? '') === 'skill'))),
+                'spelling' => (\App\Services\CountryPacks::find($jd['country_code'])['spelling'] ?? 'en-US')];
+        }
+        if ($action === 'gap_bullet') {
+            // "What did you do?" drafted by the AI. The requirement and the advert's words come from the stored
+            // report (by question key), never from the client; the place must be one of the user's roles or projects.
+            $report = Database::first('SELECT * FROM job_match_reports WHERE id = ? AND user_id = ?', [(int) ($in['report_id'] ?? 0), $uid]) ?? throw new HttpException(404);
+            $jd = Database::first('SELECT * FROM job_descriptions WHERE id = ? AND user_id = ?', [$report['job_description_id'], $uid]) ?? throw new HttpException(404);
+            $stored = json_decode((string) $report['analysis_json'], true);
+            $byKey = array_column(GapAnswers::questions($stored['match'] ?? ['items' => []], $stored['answers'] ?? []), null, 'key');
+            $q = $byKey[(string) ($in['key'] ?? '')] ?? null;
+            if (!$q || ($q['kind'] ?? '') === 'language') {
+                return Response::json(['message' => 'This question can no longer be answered here. Reload the page and try again.'], 422);
+            }
+            $where = (string) ($in['where'] ?? '');
+            if ($where === 'skills' || !isset(GapAnswers::places(ProfileRepository::load($uid))[$where])) {
+                return Response::json(['message' => 'Choose a role or project first, so the AI knows where to add the bullet.'], 422);
+            }
+            $input = ['requirement' => $q['requirement'], 'context' => $q['context'], 'where' => $where, 'job_title' => $jd['job_title'],
+                'draft' => mb_substr(trim((string) ($in['draft'] ?? '')), 0, GapAnswers::MAX_DETAIL),
+                'resume_answers' => array_values($stored['resume_answers'] ?? []),
                 'spelling' => (\App\Services\CountryPacks::find($jd['country_code'])['spelling'] ?? 'en-US')];
         }
         if ($action === 'country') {

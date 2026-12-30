@@ -6,7 +6,8 @@ $open = array_values(array_filter($questions, fn ($q) => $q['previous'] === null
 $done = array_values(array_filter($questions, fn ($q) => $q['previous'] !== null));
 $declined = array_column(array_filter($questions, fn ($q) => $q['previous'] === 'no'), 'requirement');
 $resumeAnswers ??= [];
-$row = function (array $q) use ($places, $resumeAnswers): void {
+$aiAvailable ??= false;
+$row = function (array $q) use ($places, $resumeAnswers, $aiAvailable): void {
     $saved = $resumeAnswers[mb_strtolower($q['requirement'])] ?? null; // answered for the tailored resume only
     $checked = !empty($q['strengthen']) ? '' : (($q['previous'] ?? '') === 'resume' ? 'yes' : ($q['previous'] ?? '')); ?>
     <fieldset class="gap-q">
@@ -33,6 +34,12 @@ $row = function (array $q) use ($places, $resumeAnswers): void {
                 <div class="col-8">
                     <label class="label" for="d-<?= e($q['key']) ?>">What did you do? <span class="muted">(optional, your own words)</span></label>
                     <input class="input" id="d-<?= e($q['key']) ?>" name="answers[<?= e($q['key']) ?>][detail]" value="<?= e($saved['detail'] ?? '') ?>" maxlength="<?= \App\Services\GapAnswers::MAX_DETAIL ?>" placeholder="<?= ($q['kind'] ?? '') === 'soft' ? 'e.g. Led a team of 4 engineers through a platform migration' : 'e.g. Built an internal assistant with ' . e($q['requirement']) . ' used by 3 teams' ?>">
+                    <?php if ($aiAvailable): ?>
+                        <div class="row wrap mt-1" style="gap:8px;align-items:center">
+                            <button type="button" class="btn btn-soft btn-sm" data-ai-gap="<?= e($q['key']) ?>" data-requirement="<?= e($q['requirement']) ?>">✨ Write it with AI</button>
+                            <span class="small muted" data-ai-gap-note>Drafted from your profile, in the style of that role’s bullets. Edit it before saving.</span>
+                        </div>
+                    <?php endif ?>
                 </div>
             </div>
             <p class="small muted mb-0">With a role or project chosen, <?= e($q['requirement']) ?> is added to its tools and what you write becomes an achievement there. Results you mention (numbers, scale) are yours to check.</p>
@@ -41,7 +48,7 @@ $row = function (array $q) use ($places, $resumeAnswers): void {
     </fieldset>
 <?php };
 ?>
-<form class="card mt-2" id="experience-questions" method="post" action="<?= url("job-match/{$report['id']}/answers") ?>">
+<form class="card mt-2" id="experience-questions" method="post" action="<?= url("job-match/{$report['id']}/answers") ?>"<?php if ($aiAvailable): ?> data-ai-gap-cfg="<?= e(json_encode(['report_id' => (int) $report['id'], 'urls' => ['preview' => url('ai/preview'), 'run' => url('ai/run')]])) ?>"<?php endif ?>>
     <?= csrf_field() ?>
     <div class="card-head"><h2>Do you have this experience?</h2>
         <button class="btn btn-ghost btn-sm" type="submit" formaction="<?= url("job-match/{$report['id']}/refresh") ?>" title="Re-read the job description and check it against your current profile"><?= icon('refresh', 15) ?> Re-check match</button>

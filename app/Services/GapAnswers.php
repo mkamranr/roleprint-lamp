@@ -164,8 +164,10 @@ final class GapAnswers
                     }
                     if ($detail !== '') {
                         $next = (int) Database::value('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM experience_bullets WHERE user_id = ? AND experience_id = ?', [$uid, $id]);
-                        Database::insert('experience_bullets', ['user_id' => $uid, 'experience_id' => $id, 'bullet_text' => self::sentence($detail), 'evidence_note' => 'Added from a job-match answer',
+                        $line = self::styled($detail, self::bulletTexts($exp[$id]['bullets'] ?? []));
+                        Database::insert('experience_bullets', ['user_id' => $uid, 'experience_id' => $id, 'bullet_text' => $line, 'evidence_note' => 'Added from a job-match answer',
                             'sort_order' => $next, 'created_at' => now(), 'updated_at' => now()]);
+                        $exp[$id]['bullets'][] = ['bullet_text' => $line];
                         $result['bullets']++;
                     }
                 } elseif (str_starts_with($where, 'proj:')) {
@@ -177,7 +179,7 @@ final class GapAnswers
                         $result['tools']++;
                     }
                     if ($detail !== '') {
-                        $proj[$id]['description'] = trim((string) $proj[$id]['description'] . "\n" . self::sentence($detail));
+                        $proj[$id]['description'] = trim((string) $proj[$id]['description'] . "\n" . self::styled($detail, TextUtil::lines((string) $proj[$id]['description'])));
                         $row['description'] = $proj[$id]['description'];
                         $result['bullets']++;
                     }
@@ -256,9 +258,9 @@ final class GapAnswers
                     }
                     if ($detail !== '') {
                         if ($section === 'experience') {
-                            $row['bullets'][] = ['id' => "answer$n", 'bullet_text' => self::sentence($detail)];
+                            $row['bullets'][] = ['id' => "answer$n", 'bullet_text' => self::styled($detail, self::bulletTexts($row['bullets'] ?? []))];
                         } else {
-                            $row['description'] = trim((string) $row['description'] . "\n" . self::sentence($detail));
+                            $row['description'] = trim((string) $row['description'] . "\n" . self::styled($detail, TextUtil::lines((string) $row['description'])));
                         }
                     }
                 }
@@ -297,11 +299,26 @@ final class GapAnswers
         return trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1F\x7F]/u', ' ', $s) ?? '') ?? '');
     }
 
-    /** The user's words as a resume line: capital first letter and a full stop. */
-    private static function sentence(string $s): string
+    /**
+     * The user's (or the AI's, once accepted) words as a resume line in the style of the lines already there:
+     * capital first letter, and a full stop only if most existing lines end with one (always, when there are none).
+     * @param list<string> $siblings the other bullets of the same role or project
+     */
+    public static function styled(string $s, array $siblings = []): string
     {
         $s = rtrim($s);
         $s = mb_strtoupper(mb_substr($s, 0, 1)) . mb_substr($s, 1);
+        $siblings = array_values(array_filter(array_map(fn ($b) => rtrim((string) $b), $siblings), fn ($b) => $b !== ''));
+        $stops = count(array_filter($siblings, fn ($b) => (bool) preg_match('/[.!?]$/u', $b)));
+        if ($siblings && $stops * 2 < count($siblings)) {
+            return rtrim($s, '.'); // the role's bullets do not end with a full stop
+        }
         return preg_match('/[.!?]$/u', $s) ? $s : $s . '.';
+    }
+
+    /** @param list<array{bullet_text:string}> $bullets */
+    private static function bulletTexts(array $bullets): array
+    {
+        return array_map(fn ($b) => (string) ($b['bullet_text'] ?? ''), $bullets);
     }
 }

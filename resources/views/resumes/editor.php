@@ -23,6 +23,7 @@
         <input class="title-input" id="resume-title" value="<?= e($resume['title']) ?>" maxlength="160" data-rename>
         <span class="save-status saved" data-save-status role="status" aria-live="polite"><?= icon('check-circle', 14) ?> <span>Saved</span></span>
         <?php if ($country): ?><a class="badge badge-info" href="<?= url("resumes/$rid/country") ?>" title="Country Lens"><?= \App\Services\CountryPacks::flag($country['code']) ?> <?= e($country['name']) ?></a><?php else: ?><a class="badge" href="<?= url("resumes/$rid/country") ?>"><?= icon('globe', 12) ?> Set market</a><?php endif ?>
+        <?php if (!empty($jobMatch)): $jc = (int) $jobMatch['coverage']; ?><a class="badge <?= $jc >= 70 ? 'badge-success' : ($jc >= 45 ? 'badge-warning' : 'badge-danger') ?>" href="<?= url("job-match/{$jobMatch['report_id']}") ?>" data-job-coverage title="How much of the job description this version covers (visible content only). Updates as you edit.">Job match <strong data-job-coverage-value><?= $jc ?>%</strong></a><?php endif ?>
         <span class="spacer"></span>
         <button class="icon-btn" type="button" data-undo aria-label="Undo" title="Undo (Ctrl+Z)" disabled><?= icon('undo', 18) ?></button>
         <button class="icon-btn" type="button" data-redo aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><?= icon('redo', 18) ?></button>

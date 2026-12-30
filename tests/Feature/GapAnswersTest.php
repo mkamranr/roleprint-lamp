@@ -232,6 +232,47 @@ final class GapAnswersTest extends TestCase
         $this->assertArrayNotHasKey('azure ai foundry', $this->stored($id)['resume_answers']);
     }
 
+    public function test_added_bullets_follow_the_style_of_the_role(): void
+    {
+        $this->assertSame('Built an assistant', GapAnswers::styled('built an assistant', ['Led a team', 'Shipped a product.', 'Ran workshops']));
+        $this->assertSame('Built an assistant', GapAnswers::styled('built an assistant.', ['Led a team', 'Ran workshops']));
+        $this->assertSame('Built an assistant.', GapAnswers::styled('built an assistant', ['Led a team.', 'Ran workshops.']));
+        $this->assertSame('Built an assistant.', GapAnswers::styled('built an assistant', []));
+    }
+
+    public function test_tailored_resume_shows_how_much_of_the_job_it_matches(): void
+    {
+        $u = $this->user();
+        $id = $this->report($u, 'Required: hands-on experience with Azure AI Foundry.');
+        $this->call('POST', "/job-match/$id/tailor", ['accept' => ['add_skills'], 'title' => 'Scored', 'template' => 'meridian'], as: $u);
+        $this->assertMatchesRegularExpression('/This resume now matches \d+% of the job description \(your profile alone: \d+%\)/', $_SESSION['_flash_next']['success'] ?? '');
+        $rid = (int) Database::value("SELECT id FROM resumes WHERE user_id = ? AND title = 'Scored'", [$u['id']]);
+
+        $page = $this->call('GET', "/resumes/$rid/edit", as: $u)->body;
+        $this->assertStringContainsString('data-job-coverage', $page);
+        $this->assertStringContainsString("job-match/$id", $page);
+
+        // The number follows the edits: hiding everything drops it.
+        $state = json_decode($this->call('GET', "/resumes/$rid/state", as: $u)->body, true);
+        $full = json_decode($this->call('POST', "/resumes/$rid/autosave", as: $u, json: ['content' => $state['content'], 'revision' => $state['revision']])->body, true);
+        $this->assertIsInt($full['coverage']);
+        $this->assertGreaterThan(0, $full['coverage']);
+        $hidden = $state['content'];
+        foreach ($hidden['sections'] as &$s) {
+            $s['visible'] = false;
+        }
+        unset($s);
+        $less = json_decode($this->call('POST', "/resumes/$rid/autosave", as: $u, json: ['content' => $hidden, 'revision' => $full['revision']])->body, true);
+        $this->assertLessThan($full['coverage'], $less['coverage']);
+
+        // A resume that is not for a job has no match number.
+        $plain = \App\Services\ResumeRepository::create((int) $u['id'], 'Plain', \App\Services\ResumeBuilder::fromProfile(\App\Services\ProfileRepository::load((int) $u['id'])), 'profile');
+        $pstate = json_decode($this->call('GET', "/resumes/$plain/state", as: $u)->body, true);
+        $saved = json_decode($this->call('POST', "/resumes/$plain/autosave", as: $u, json: ['content' => $pstate['content'], 'revision' => $pstate['revision']])->body, true);
+        $this->assertArrayNotHasKey('coverage', $saved);
+        $this->assertStringNotContainsString('data-job-coverage', $this->call('GET', "/resumes/$plain/edit", as: $u)->body);
+    }
+
     public function test_ai_request_includes_resume_only_answers_as_facts(): void
     {
         $u = $this->user();

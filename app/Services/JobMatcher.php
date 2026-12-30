@@ -413,6 +413,62 @@ final class JobMatcher
         ];
     }
 
+    /**
+     * How well one resume version (its visible sections and entries only) covers a job's requirements.
+     * The resume is read as a profile and scored by match(), so the number means the same as the profile's.
+     */
+    public static function matchContent(array $analysis, array $content): array
+    {
+        $dna = ['profile' => ['id' => 0, 'headline' => (string) ($content['contact']['headline'] ?? ''), 'summary' => ''],
+            'experience' => [], 'projects' => [], 'certifications' => [], 'education' => [], 'volunteering' => [], 'languages' => [], 'skills' => []];
+        $n = 0;
+        foreach ((array) ($content['sections'] ?? []) as $s) {
+            if (empty($s['visible'])) {
+                continue;
+            }
+            $type = (string) ($s['type'] ?? '');
+            if ($type === 'summary') {
+                $dna['profile']['summary'] = (string) ($s['text'] ?? '');
+                continue;
+            }
+            foreach ((array) ($s['items'] ?? []) as $it) {
+                if (array_key_exists('visible', $it) && !$it['visible']) {
+                    continue;
+                }
+                $id = ++$n;
+                $title = (string) ($it['title'] ?? '');
+                $bullets = array_values(array_filter(array_map('strval', (array) ($it['bullets'] ?? []))));
+                $tags = array_values(array_map('strval', (array) ($it['tags'] ?? [])));
+                $desc = (string) ($it['description'] ?? '');
+                switch ($type) {
+                    case 'experience':
+                        $dna['experience'][] = ['id' => $id, 'job_title' => $title, 'employer' => (string) ($it['org'] ?? ''), 'description' => $desc, 'technologies' => $tags,
+                            'bullets' => array_map(fn ($b, $i) => ['id' => $id * 100 + $i, 'bullet_text' => $b], $bullets, array_keys($bullets)),
+                            'start_date' => (string) ($it['start'] ?? ''), 'end_date' => (string) ($it['end'] ?? ''), 'is_current' => !empty($it['current'])];
+                        break;
+                    case 'projects':
+                        $dna['projects'][] = ['id' => $id, 'name' => $title, 'description' => trim(($it['subtitle'] ?? '') . "\n" . $desc . "\n" . implode("\n", $bullets)), 'technologies' => $tags];
+                        break;
+                    case 'skills':
+                        $dna['skills'][] = ['id' => $id, 'name' => $title];
+                        break;
+                    case 'education':
+                        $dna['education'][] = ['id' => $id, 'qualification' => $title, 'field_of_study' => '', 'details' => trim($desc . "\n" . implode("\n", $bullets))];
+                        break;
+                    case 'certifications':
+                        $dna['certifications'][] = ['id' => $id, 'name' => $title, 'issuer' => (string) ($it['org'] ?? '')];
+                        break;
+                    case 'languages':
+                        $dna['languages'][] = ['id' => $id, 'name' => $title, 'level' => (string) ($it['subtitle'] ?? '')];
+                        break;
+                    default: // volunteering, awards, publications and custom sections: evidence written in the resume
+                        $dna['volunteering'][] = ['id' => $id, 'role' => $title, 'description' => trim(($it['org'] ?? '') . "\n" . $desc . "\n" . implode("\n", $bullets) . "\n" . implode(', ', $tags))];
+                }
+            }
+        }
+        return self::match($analysis, $dna);
+    }
+
     /** Rank existing bullets by how many requirement terms they evidence. */
     public static function recommendAchievements(array $analysis, array $dna): array
     {

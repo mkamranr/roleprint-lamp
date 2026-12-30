@@ -181,7 +181,7 @@ final class QualityChecker
         // Keyword coverage
         if ($matchReport) {
             $cov = (int) $matchReport['coverage'];
-            $add('Keyword coverage', $cov >= 70 ? 'pass' : ($cov >= 45 ? 'info' : 'warning'), "Job description coverage: $cov% of identified requirements are supported by your profile", $matchReport['coverage_method'] ?? '');
+            $add('Keyword coverage', $cov >= 70 ? 'pass' : ($cov >= 45 ? 'info' : 'warning'), "Job description coverage: this version shows $cov% of the identified requirements", $matchReport['coverage_method'] ?? '');
             $resumeText = TextUtil::normalize($fullText);
             foreach ($matchReport['items'] as $it) {
                 if ($it['type'] === 'skill' && $it['status'] === 'supported' && $it['importance'] === 'required' && !TextUtil::containsTerm($resumeText, $it['requirement'])) {

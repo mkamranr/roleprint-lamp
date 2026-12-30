@@ -15,6 +15,7 @@ use App\Modules\Controller;
 use App\Services\CountryPacks;
 use App\Services\Exporter;
 use App\Services\ExportValidator;
+use App\Services\JobMatcher;
 use App\Services\ProfileRepository;
 use App\Services\QualityChecker;
 use App\Services\ResumeBuilder;
@@ -80,7 +81,25 @@ final class ResumeController extends Controller
             'writing' => ['weak' => $writing['weak_phrases'] ?? [], 'risky' => $writing['risky_claims'] ?? [], 'verbs' => $writing['action_verbs'] ?? []],
             'versionCount' => count(ResumeRepository::versions($uid, (int) $id)),
             'bodyClass' => 'is-editor',
+            'jobMatch' => ($job = self::jobReport($uid, $resume)) ? ['coverage' => (int) JobMatcher::matchContent($job['analysis'], $resume['content'])['coverage'], 'report_id' => $job['id']] : null,
         ]);
+    }
+
+    /**
+     * The latest job match report for a tailored resume's job description, or null.
+     * @return array{id:int, analysis:array, match:array}|null
+     */
+    private static function jobReport(int $uid, array $resume): ?array
+    {
+        if (empty($resume['job_description_id'])) {
+            return null;
+        }
+        $row = Database::first('SELECT id, analysis_json FROM job_match_reports WHERE user_id = ? AND job_description_id = ? ORDER BY id DESC LIMIT 1', [$uid, $resume['job_description_id']]);
+        $data = $row ? json_decode((string) $row['analysis_json'], true) : null;
+        if (!is_array($data) || !isset($data['analysis']['skills'])) {
+            return null;
+        }
+        return ['id' => (int) $row['id'], 'analysis' => $data['analysis'], 'match' => $data['match'] ?? []];
     }
 
     public function state(Request $request, string $id): Response
@@ -108,7 +127,11 @@ final class ResumeController extends Controller
             $fresh = ResumeRepository::find($uid, (int) $id);
             return Response::json(['message' => 'This resume was changed in another tab or device.', 'revision' => (int) $fresh['revision'], 'content' => ResumeBuilder::sanitize($fresh['content'])], 409);
         }
-        return Response::json(['revision' => $revision, 'saved_at' => now()]);
+        $out = ['revision' => $revision, 'saved_at' => now()];
+        if ($job = self::jobReport($uid, $resume)) {
+            $out['coverage'] = (int) JobMatcher::matchContent($job['analysis'], ResumeBuilder::sanitize($content))['coverage'];
+        }
+        return Response::json($out);
     }
 
     /** Live preview of unsaved content (same renderer as the PDF). */
@@ -309,9 +332,10 @@ final class ResumeController extends Controller
         $uid = $this->uid();
         $resume = ResumeRepository::find($uid, (int) $id);
         $report = null;
-        if ($resume['job_description_id']) {
-            $row = Database::first('SELECT * FROM job_match_reports WHERE user_id = ? AND job_description_id = ? ORDER BY id DESC LIMIT 1', [$uid, $resume['job_description_id']]);
-            $report = $row ? json_decode($row['analysis_json'], true)['match'] ?? null : null;
+        if ($job = self::jobReport($uid, $resume)) {
+            // Coverage of this version itself (what a reader sees); the profile's items are kept for the "not visible" hints.
+            $report = $job['match'];
+            $report['coverage'] = JobMatcher::matchContent($job['analysis'], $resume['content'])['coverage'];
         }
         return $this->view('resumes/quality', [
             'title' => 'Quality Lab — ' . $resume['title'],

@@ -359,6 +359,37 @@
     }
   });
 
+  /* "Do you have this experience?": the AI drafts "What did you do?" for the chosen role or project,
+     in the style of its existing bullets. The user edits it; it is saved only with the form. */
+  $$('[data-ai-gap-cfg]').forEach((form) => {
+    const cfg = JSON.parse(form.dataset.aiGapCfg);
+    const note = (btn) => $('[data-ai-gap-note]', btn.parentElement);
+    const sync = (btn) => {
+      const where = $(`select[name="answers[${btn.dataset.aiGap}][where]"]`, form);
+      const usable = !!where && where.value !== 'skills';
+      btn.disabled = !usable;
+      const n = note(btn);
+      if (n) n.textContent = usable ? 'Drafted from your profile, in the style of that role’s bullets. Edit it before saving.' : 'Choose a role or project above, so the AI knows where the bullet goes.';
+    };
+    $$('[data-ai-gap]', form).forEach((btn) => {
+      const key = btn.dataset.aiGap;
+      const where = $(`select[name="answers[${key}][where]"]`, form);
+      const input = $(`input[name="answers[${key}][detail]"]`, form);
+      if (!where || !input) { btn.hidden = true; return; }
+      sync(btn);
+      where.addEventListener('change', () => sync(btn));
+      btn.addEventListener('click', () => {
+        if (where.value === 'skills') { sync(btn); return; }
+        const draft = input.value.trim();
+        AI.open({
+          title: `Write it with AI: ${btn.dataset.requirement}`, urls: cfg.urls, kind: 'bullet', original: draft || null,
+          request: { action: 'gap_bullet', report_id: cfg.report_id, key, where: where.value, draft },
+          onUse: (text) => { input.value = text.slice(0, +input.maxLength > 0 ? +input.maxLength : text.length); input.focus(); input.dispatchEvent(new Event('input', { bubbles: true })); },
+        });
+      });
+    });
+  });
+
   /* Provider form: show fields relevant to the chosen provider */
   $$('[data-ai-form]').forEach((form) => {
     const sel = $('[data-ai-provider]', form); if (!sel) return;
@@ -475,6 +506,12 @@
         setTimeout(scheduleSave, 4000);
       } else {
         revision = data.revision; setStatus('saved', 'Saved just now');
+        const cov = $('[data-job-coverage]', root);
+        if (cov && typeof data.coverage === 'number') {
+          cov.classList.remove('badge-success', 'badge-warning', 'badge-danger');
+          cov.classList.add(data.coverage >= 70 ? 'badge-success' : data.coverage >= 45 ? 'badge-warning' : 'badge-danger');
+          $('[data-job-coverage-value]', cov).textContent = data.coverage + '%';
+        }
         clearTimeout(savedTimer); savedTimer = setTimeout(() => setStatus('saved', 'All changes saved'), 15000);
       }
     } catch (e) {

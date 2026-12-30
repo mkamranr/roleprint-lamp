@@ -30,6 +30,7 @@ final class AIService
         'interview' => 'Suggest interview questions',
         'job_match' => 'Tailoring suggestions for this job',
         'country' => 'Country adaptation suggestions',
+        'gap_bullet' => 'Draft an achievement for this job requirement',
     ];
 
     /** Actions whose result is a set of rewrites of existing text, applied only to the user's chosen items. */
@@ -191,7 +192,7 @@ TXT;
             throw new AIException('Unknown AI action.', 'bad_action');
         }
         $dna = ProfileRepository::load($uid);
-        if ($action === 'job_match' && !empty($input['resume_answers'])) {
+        if (in_array($action, ['job_match', 'gap_bullet'], true) && !empty($input['resume_answers'])) {
             // Experience the user confirmed for this tailored resume only (Job Match answers): facts for this request.
             $dna = \App\Services\GapAnswers::overlay($dna, array_filter((array) $input['resume_answers'], 'is_array'));
         }
@@ -270,6 +271,26 @@ TXT;
                 $tokens = 2400;
                 break;
 
+            case 'gap_bullet':
+                $requirement = $clip($input['requirement'] ?? '', 80);
+                $target = self::targetFacts($dna, (string) ($input['where'] ?? ''));
+                if ($requirement === '' || $target === null) {
+                    throw new AIException('Choose a role or project first.', 'bad_input');
+                }
+                $text = $clip($input['draft'] ?? '', \App\Services\GapAnswers::MAX_DETAIL);
+                $facts = self::careerFacts($dna, 6) . "\nSkills: $skills"
+                    . "\n\nTarget " . $target['kind'] . ":\n" . $target['text']
+                    . "\nThe person confirmed they used $requirement in " . $target['label'] . '.';
+                $extra = "\n\n<job_description>\nApplying for: " . $clip($input['job_title'] ?? '', 160)
+                    . "\nRequirement: $requirement"
+                    . "\nThe advert says: " . $clip($input['context'] ?? '', 400) . "\n</job_description>";
+                $task = "Write one resume bullet for the target " . $target['kind'] . " in <facts> showing how the person used $requirement there, so the resume answers the requirement in <job_description>. Give up to 3 alternative versions.\n"
+                    . "Match the style of the existing bullets of the target " . $target['kind'] . " closely: the same tense (present tense if the role is current, otherwise past), the same kind of opening (for example a strong action verb), a similar length, the same ending punctuation (end with a full stop only if they do) and the same way of writing numbers. If there are no existing bullets, write one concise sentence starting with a strong action verb.\n"
+                    . "Use only facts in <facts> and the person's own draft in <source_text> (it may be empty); keep every fact in the draft. Name $requirement in the bullet. Do not add any other skill or tool from the advert, and never invent numbers, team sizes or results. Each version must be at most 280 characters. In \"note\", say briefly what the version emphasises. In \"questions\", ask for a missing result, scale or metric that would make it stronger.";
+                $schema = self::suggestionSchema();
+                $tokens = 800;
+                break;
+
             case 'country':
                 $pack = (array) ($input['pack'] ?? []);
                 [$resumeText, $originals] = self::resumeText((array) ($input['content'] ?? []), $redactor);
@@ -313,7 +334,7 @@ TXT;
         $system = str_replace('%SPELLING%', $spelling, self::SYSTEM);
         // Validation compares against the user's own facts and the source text (and for letters, the advert's wording is not evidence).
         // For country adaptation the resume itself is the evidence; the guide is not.
-        $evidence = $redactor->apply($facts . "\n" . (in_array($action, ['bullet', 'summary'], true) ? $text : ''));
+        $evidence = $redactor->apply($facts . "\n" . (in_array($action, ['bullet', 'summary', 'gap_bullet'], true) ? $text : ''));
         if ($action === 'country') {
             $evidence .= "\n" . $text; // already redacted by resumeText()
         }
@@ -398,6 +419,51 @@ TXT;
             }
         }
         return [$r->apply(implode("\n", $lines)), $originals];
+    }
+
+    /**
+     * The role or project a job-match answer is about ("exp:ID" / "proj:ID"), with all its bullets, so the AI
+     * can write a new one in the same style. Null when it is not one of the user's roles or projects.
+     * @return array{kind:string, label:string, text:string}|null
+     */
+    private static function targetFacts(array $dna, string $where): ?array
+    {
+        if (preg_match('/^exp:(\d+)$/', $where, $m)) {
+            foreach ($dna['experience'] as $e) {
+                if ((string) $e['id'] !== $m[1]) {
+                    continue;
+                }
+                $lines = [$e['job_title'] . ' at ' . $e['employer'] . ' (' . ($e['start_date'] ?: '?') . ' to ' . ($e['is_current'] ? 'present, current role' : ($e['end_date'] ?: '?')) . ')'];
+                if (trim((string) $e['description']) !== '') {
+                    $lines[] = 'Description: ' . mb_substr(trim((string) $e['description']), 0, 400);
+                }
+                $lines[] = 'Existing bullets:' . ($e['bullets'] ? '' : ' none');
+                foreach (array_slice($e['bullets'], 0, 12) as $b) {
+                    $lines[] = '    • ' . mb_substr($b['bullet_text'], 0, 300);
+                }
+                if (!empty($e['technologies'])) {
+                    $lines[] = 'Tools: ' . implode(', ', $e['technologies']);
+                }
+                return ['kind' => 'role', 'label' => 'the role ' . $e['job_title'] . ' at ' . $e['employer'], 'text' => implode("\n", $lines)];
+            }
+        }
+        if (preg_match('/^proj:(\d+)$/', $where, $m)) {
+            foreach ($dna['projects'] as $p) {
+                if ((string) $p['id'] !== $m[1]) {
+                    continue;
+                }
+                $bullets = TextUtil::lines((string) $p['description']);
+                $lines = ['Project: ' . $p['name'] . (!empty($p['role']) ? ' (' . $p['role'] . ')' : ''), 'Existing bullets:' . ($bullets ? '' : ' none')];
+                foreach (array_slice($bullets, 0, 12) as $b) {
+                    $lines[] = '    • ' . mb_substr($b, 0, 300);
+                }
+                if (!empty($p['technologies'])) {
+                    $lines[] = 'Tools: ' . implode(', ', $p['technologies']);
+                }
+                return ['kind' => 'project', 'label' => 'the project ' . $p['name'], 'text' => implode("\n", $lines)];
+            }
+        }
+        return null;
     }
 
     private static function suggestionSchema(): array
@@ -502,11 +568,12 @@ TXT;
         $removed = [];
         $out = ['questions' => [], 'removed' => 0];
 
-        if (in_array($built['action'], ['bullet', 'summary'], true)) {
+        if (in_array($built['action'], ['bullet', 'summary', 'gap_bullet'], true)) {
             $out['suggestions'] = [];
+            $max = match ($built['action']) { 'bullet' => 400, 'gap_bullet' => \App\Services\GapAnswers::MAX_DETAIL, default => 1200 };
             foreach (array_slice($data['suggestions'], 0, 3) as $s) {
                 $text = trim(preg_replace('/\s+/u', ' ', $s['text']) ?? '');
-                if ($text === '' || mb_strlen($text) > ($built['action'] === 'bullet' ? 400 : 1200)) {
+                if ($text === '' || mb_strlen($text) > $max) {
                     continue;
                 }
                 $problems = self::unsupported($text, $facts);

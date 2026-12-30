@@ -160,6 +160,49 @@ final class AIFlowTest extends TestCase
         $this->assertSame($orig, ProfileRepository::load((int) $u['id'])['experience'][0]['bullets'][0]['bullet_text'], 'master profile unchanged');
     }
 
+    public function test_ai_drafts_what_did_you_do_for_the_chosen_role_and_is_fact_checked(): void
+    {
+        $u = $this->user();
+        $fake = $this->enableAi($u, ['suggestions' => [
+            ['text' => 'Delivered NLP projects on Azure AI Foundry for enterprise clients.', 'note' => 'Shows the platform in context'],
+            ['text' => 'Used Azure AI Foundry to serve 98765 users.', 'note' => 'invented number'],
+            ['text' => 'Built Azure AI Foundry agents in Haskell.', 'note' => 'another skill from the advert'],
+        ], 'questions' => ['How many clients used it?']]);
+        $job = \App\Services\DemoSeeder::sampleJob();
+        $this->call('POST', '/job-match', ['job_title' => 'AI Engineer', 'company' => 'Example', 'country' => 'NL', 'description' => $job['description_text'] . "\nRequired: hands-on experience with Azure AI Foundry and Haskell."], as: $u);
+        $mid = (int) Database::value('SELECT MAX(id) FROM job_match_reports WHERE user_id = ?', [$u['id']]);
+        $stored = json_decode((string) Database::value('SELECT analysis_json FROM job_match_reports WHERE id = ?', [$mid]), true);
+        $key = array_column(\App\Services\GapAnswers::questions($stored['match']), null, 'requirement')['Azure AI Foundry']['key'];
+        $dna = ProfileRepository::load((int) $u['id']);
+        $where = 'exp:' . $dna['experience'][0]['id'];
+
+        $page = $this->call('GET', "/job-match/$mid", as: $u)->body;
+        $this->assertStringContainsString('data-ai-gap="' . $key . '"', $page);
+        $this->assertStringContainsString('data-ai-gap-cfg', $page);
+
+        // A role or project is needed and the question must exist.
+        $this->assertSame(422, $this->call('POST', '/ai/preview', as: $u, json: ['action' => 'gap_bullet', 'report_id' => $mid, 'key' => $key, 'where' => 'skills'])->status);
+        $this->assertSame(422, $this->call('POST', '/ai/preview', as: $u, json: ['action' => 'gap_bullet', 'report_id' => $mid, 'key' => 'nope', 'where' => $where])->status);
+
+        $p = json_decode($this->call('POST', '/ai/preview', as: $u, json: ['action' => 'gap_bullet', 'report_id' => $mid, 'key' => $key, 'where' => $where, 'draft' => 'used it for client assistants'])->body, true);
+        $this->assertStringContainsString('Azure AI Foundry', $p['sends']);
+        $this->assertStringContainsString('Existing bullets:', $p['sends']);
+        $this->assertStringContainsString($dna['experience'][0]['bullets'][0]['bullet_text'], $p['sends'], 'the role\'s bullets are sent so the style can be matched');
+        $this->assertStringContainsString('used it for client assistants', $p['sends']);
+        $this->assertStringNotContainsString($u['email'], $p['sends']);
+
+        $out = json_decode($this->call('POST', '/ai/run', as: $u, json: ['preview_id' => $p['preview_id'], 'consent' => true])->body, true);
+        $this->assertCount(1, $out['suggestions'], 'invented numbers and other skills from the advert are dropped');
+        $this->assertSame('Delivered NLP projects on Azure AI Foundry for enterprise clients.', $out['suggestions'][0]['text']);
+        $this->assertSame(2, $out['removed']);
+        $this->assertCount(1, $fake->calls);
+
+        // Only the owner can ask.
+        $bob = $this->user('bob@example.com');
+        $this->enableAi($bob, ['suggestions' => [], 'questions' => []]);
+        $this->assertSame(404, $this->call('POST', '/ai/preview', as: $bob, json: ['action' => 'gap_bullet', 'report_id' => $mid, 'key' => $key, 'where' => $where])->status);
+    }
+
     public function test_country_suggestions_apply_with_snapshot(): void
     {
         $u = $this->user();
