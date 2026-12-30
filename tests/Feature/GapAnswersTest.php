@@ -240,6 +240,55 @@ final class GapAnswersTest extends TestCase
         $this->assertSame('Built an assistant.', GapAnswers::styled('built an assistant', []));
     }
 
+    /** The bullets of one entry in the newest resume, found by its source id (e.g. experience:3). */
+    private function resumeBullets(array $u, string $sid): array
+    {
+        $content = json_decode((string) Database::value('SELECT content_json FROM resumes WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$u['id']]), true);
+        foreach ($content['sections'] as $s) {
+            foreach ($s['items'] ?? [] as $it) {
+                if (($it['sid'] ?? '') === $sid) {
+                    return $it['bullets'];
+                }
+            }
+        }
+        $this->fail("No $sid in the resume");
+    }
+
+    public function test_answer_bullets_stay_last_when_bullets_are_ordered_by_relevance(): void
+    {
+        $u = $this->user();
+        $id = $this->report($u, 'Required: hands-on experience with Azure AI Foundry and Semantic Kernel.');
+        $q = array_column(GapAnswers::questions($this->stored($id)['match']), null, 'requirement');
+        $exp = (int) Database::value('SELECT id FROM experiences WHERE user_id = ? ORDER BY id LIMIT 1', [$u['id']]);
+        $proj = (int) Database::value("SELECT id FROM projects WHERE user_id = ? AND name = 'SecureFix'", [$u['id']]);
+        $this->call('POST', "/job-match/$id/answers", ['save_to' => 'profile', 'answers' => [
+            $q['Azure AI Foundry']['key'] => ['answer' => 'yes', 'where' => "exp:$exp", 'detail' => 'Built an Azure AI Foundry assistant with Python and NLP for 3 teams'],
+            $q['Semantic Kernel']['key'] => ['answer' => 'yes', 'where' => "proj:$proj", 'detail' => 'Added Semantic Kernel plugins with Python'],
+        ]], as: $u);
+        $this->assertCount(2, $this->stored($id)['added_lines']);
+
+        $this->call('POST', "/job-match/$id/tailor", ['accept' => ['reorder'], 'title' => 'Ordered', 'template' => 'meridian'], as: $u);
+        $role = $this->resumeBullets($u, "experience:$exp");
+        $this->assertStringContainsString('Azure AI Foundry assistant', end($role), 'the added achievement is the last bullet of the role');
+        $this->assertGreaterThan(1, count($role));
+        $project = $this->resumeBullets($u, "projects:$proj");
+        $this->assertStringContainsString('Semantic Kernel plugins', end($project), 'and the last line of the project');
+    }
+
+    public function test_resume_only_answer_bullets_stay_last_too(): void
+    {
+        $u = $this->user();
+        $id = $this->report($u, 'Required: hands-on experience with Azure AI Foundry.');
+        $q = array_column(GapAnswers::questions($this->stored($id)['match']), null, 'requirement');
+        $exp = (int) Database::value('SELECT id FROM experiences WHERE user_id = ? ORDER BY id LIMIT 1', [$u['id']]);
+        $this->call('POST', "/job-match/$id/answers", ['save_to' => 'resume', 'answers' => [
+            $q['Azure AI Foundry']['key'] => ['answer' => 'yes', 'where' => "exp:$exp", 'detail' => 'Built an Azure AI Foundry assistant with Python and NLP'],
+        ]], as: $u);
+        $this->call('POST', "/job-match/$id/tailor", ['accept' => ['reorder'], 'use_answers' => '1', 'title' => 'Only here', 'template' => 'meridian'], as: $u);
+        $role = $this->resumeBullets($u, "experience:$exp");
+        $this->assertStringContainsString('Azure AI Foundry assistant', end($role));
+    }
+
     public function test_tailored_resume_shows_how_much_of_the_job_it_matches(): void
     {
         $u = $this->user();

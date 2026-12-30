@@ -113,7 +113,7 @@ final class GapAnswers
         $dna = ProfileRepository::load($uid);
         $profileId = (int) $dna['profile']['id'];
         $places = self::places($dna);
-        $result = ['yes' => [], 'no' => [], 'skills' => 0, 'bullets' => 0, 'tools' => 0];
+        $result = ['yes' => [], 'no' => [], 'skills' => 0, 'bullets' => 0, 'tools' => 0, 'lines' => []];
         $byKey = array_column($questions, null, 'key');
 
         Database::transaction(function () use ($uid, $answers, $byKey, $dna, $profileId, $places, &$result) {
@@ -169,6 +169,7 @@ final class GapAnswers
                             'sort_order' => $next, 'created_at' => now(), 'updated_at' => now()]);
                         $exp[$id]['bullets'][] = ['bullet_text' => $line];
                         $result['bullets']++;
+                        $result['lines'][] = $line;
                     }
                 } elseif (str_starts_with($where, 'proj:')) {
                     $id = (int) substr($where, 5);
@@ -179,9 +180,11 @@ final class GapAnswers
                         $result['tools']++;
                     }
                     if ($detail !== '') {
-                        $proj[$id]['description'] = trim((string) $proj[$id]['description'] . "\n" . self::styled($detail, TextUtil::lines((string) $proj[$id]['description'])));
+                        $line = self::styled($detail, TextUtil::lines((string) $proj[$id]['description']));
+                        $proj[$id]['description'] = trim((string) $proj[$id]['description'] . "\n" . $line);
                         $row['description'] = $proj[$id]['description'];
                         $result['bullets']++;
+                        $result['lines'][] = $line;
                     }
                     Database::update('projects', $row, ['id' => $id, 'user_id' => $uid]);
                 }

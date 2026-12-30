@@ -21,6 +21,7 @@ use App\Services\ProfileRepository;
 use App\Services\ResumeBuilder;
 use App\Services\ResumeRepository;
 use App\Services\Templates;
+use App\Services\TextUtil;
 
 final class JobMatchController extends Controller
 {
@@ -141,6 +142,12 @@ final class JobMatchController extends Controller
         }
         $before = (int) $report['coverage_score'];
         $after = $this->rematch($uid, $report, $jd, $previous, false, $resumeOnly);
+        if ($result['lines']) {
+            // Remembered so a tailored resume keeps these achievements last in their role (see tailor()).
+            $fresh = json_decode((string) Database::value('SELECT analysis_json FROM job_match_reports WHERE id = ? AND user_id = ?', [$report['id'], $uid]), true) ?: [];
+            $fresh['added_lines'] = array_slice(array_values(array_unique(array_merge($fresh['added_lines'] ?? [], $result['lines']))), -200);
+            Database::update('job_match_reports', ['analysis_json' => json_encode($fresh, JSON_UNESCAPED_UNICODE)], ['id' => $report['id'], 'user_id' => $uid]);
+        }
         Audit::log('jobmatch.answered', 'job_match_report', (int) $report['id'], ['yes' => count($result['yes']), 'no' => count($result['no']), 'skills' => $result['skills'], 'achievements' => $result['bullets']]);
         if (!$result['yes'] && !$result['no']) {
             return $this->redirect("/job-match/{$report['id']}#experience-questions")->with('info', 'No answers were selected.');
@@ -295,6 +302,40 @@ final class JobMatchController extends Controller
         return (int) $match['coverage'];
     }
 
+    private static function lineKey(string $text): string
+    {
+        return mb_strtolower(rtrim(trim($text), '.!? '));
+    }
+
+    /**
+     * Bullets that came from job-match answers, as a set of lineKey()s: profile bullets marked when
+     * they were added, lines recorded with this report, and lines added by resume-only answers.
+     */
+    private static function answerLines(array $profileDna, array $dna, array $recorded): array
+    {
+        $set = [];
+        foreach ($recorded as $line) {
+            $set[self::lineKey((string) $line)] = true;
+        }
+        foreach ($dna['experience'] as $e) {
+            foreach ($e['bullets'] as $b) {
+                if (($b['evidence_note'] ?? '') === 'Added from a job-match answer' || str_starts_with((string) ($b['id'] ?? ''), 'answer')) {
+                    $set[self::lineKey((string) $b['bullet_text'])] = true;
+                }
+            }
+        }
+        $before = array_column($profileDna['projects'], 'description', 'id');
+        foreach ($dna['projects'] as $p) {
+            $old = array_map([self::class, 'lineKey'], TextUtil::lines((string) ($before[$p['id']] ?? '')));
+            foreach (TextUtil::lines((string) $p['description']) as $line) {
+                if (!in_array(self::lineKey($line), $old, true)) {
+                    $set[self::lineKey($line)] = true; // added by a resume-only answer
+                }
+            }
+        }
+        return $set;
+    }
+
     /** JOB-06: create a new tailored version; the master profile is never modified. */
     public function tailor(Request $request, string $id): Response
     {
@@ -307,11 +348,13 @@ final class JobMatchController extends Controller
         $accepted = (array) $request->input('accept', []);
         $template = Templates::find($request->str('template')) ? $request->str('template') : 'meridian';
         $dna = ProfileRepository::load($uid);
+        $profileDna = $dna;
         // Answers the user gave for this resume only: added to this version, never to the profile.
         $resumeOnly = $request->bool('use_answers') ? ($data['resume_answers'] ?? []) : [];
         if ($resumeOnly) {
             $dna = GapAnswers::overlay($dna, $resumeOnly);
         }
+        $added = self::answerLines($profileDna, $dna, $data['added_lines'] ?? []);
 
         $options = [
             'template' => $template,
@@ -320,7 +363,10 @@ final class JobMatchController extends Controller
             'job_description_id' => (int) $jd['id'],
         ];
         if (in_array('reorder', $accepted, true)) {
-            $options['rank'] = function (string $type, array $item) use ($analysis): float {
+            $options['rank'] = function (string $type, array $item) use ($analysis, $added): float {
+                if ($type === 'bullet' && isset($added[self::lineKey($item['text'])])) {
+                    return -1.0; // achievements added from job-match answers stay last in their role
+                }
                 $text = $type === 'bullet' ? $item['text'] : implode(' ', [$item['title'] ?? '', $item['subtitle'] ?? '', implode(' ', $item['bullets'] ?? []), implode(' ', $item['tags'] ?? [])]);
                 return JobMatcher::relevance($text, $analysis)['score'];
             };
