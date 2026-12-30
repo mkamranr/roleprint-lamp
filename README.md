@@ -38,6 +38,7 @@
 - **One profile, many resumes.** Your career history (your *Career DNA*) lives in one place; every resume is a tailored view of it.
 - **Honest by design.** Job matching and tailoring only reorder and highlight what you already have. Nothing is invented.
 - **Private by default.** Self-hosted, full data export, permanent account deletion, and resume content is never logged.
+- **Updates itself, safely.** New releases appear in the Admin Console and install with one click: backup first, verified download, automatic rollback if anything fails.
 
 ## Contents
 
@@ -63,14 +64,14 @@
 | **Resume editor** | Live preview from the same renderer as the PDF, autosave with conflict detection, undo/redo, section ordering and visibility, accent colour, font and spacing controls. |
 | **16 templates** | 11 single-column ATS-oriented designs and 5 visual layouts, each with an ATS-friendly alternative. |
 | **Versions** | Automatic snapshots on every significant change, with compare, restore and origin tracking. |
-| **Job Match Studio** | Explainable, rule-based matching. Each requirement is marked *supported*, *partial* or *gap*, with evidence from your profile. |
+| **Job Match Studio** | Explainable, rule-based matching. Each requirement is marked *supported*, *partial* or *gap*, with evidence from your profile. For gaps, *Do you have this experience?* lets you add what you've done, to your profile or to one tailored resume only. A tailored resume shows how much of the job it matches, and the figure updates as you edit. |
 | **Country Lens** | Guidance for the US, UK, Canada, Australia, India; the Gulf (UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman); and Europe (Germany, Netherlands, France, Ireland, Spain, Italy, Switzerland, Sweden). Every suggestion has a reason, and you choose what to apply. |
 | **Quality Lab** | Checks contact details, headings, dates, gaps, weak phrasing, unverifiable claims and layout risk, and can re-read an export to confirm it parses. |
 | **Import** | DOCX, text-based PDF and TXT, with a confidence level per field. Nothing is saved until you confirm. |
 | **Export** | PDF, DOCX, plain text and JSON. |
-| **Application tracker** | Kanban board recording which resume version went where. |
-| **AI assistance** *(optional)* | Anthropic or any OpenAI-compatible endpoint. Suggests wording, drafts cover letters and interview questions. Users preview exactly what is sent, contact details are never sent, invented facts are discarded, and daily quotas plus a global switch keep it under control. |
-| **Administration** | One-time web installer, one-click backup and restore, maintenance mode, error-log viewer, health endpoint, host diagnostics, user admin and audit log. |
+| **Application tracker** | Kanban board recording which resume version went where. Drag a card to change its stage; moving it to *Applied* asks for the date. |
+| **AI assistance** *(optional)* | Anthropic or any OpenAI-compatible endpoint. Suggests wording, drafts cover letters and interview questions, and writes job-match achievements from your own profile in the style of that role's existing bullets. Users preview exactly what is sent, contact details are never sent, invented facts are discarded, and daily quotas plus a global switch keep it under control. |
+| **Administration** | One-time web installer, [one-click updates](#updating-to-the-latest-version), one-click backup and restore, maintenance mode, error-log viewer, health endpoint, host diagnostics, user admin and audit log. |
 
 ## Screenshots
 
@@ -86,7 +87,7 @@
 |---|---|
 | PHP | 8.2 or newer (8.3 recommended) |
 | Database | MySQL 5.7+ or MariaDB 10.3+ (SQLite for local development) |
-| PHP extensions | `pdo_mysql`, `mbstring`, `fileinfo`, `openssl`, `zip`, `dom`, `xml`, `xmlwriter`, `simplexml`, `iconv`, `gd` (recommended), `curl` (for AI) |
+| PHP extensions | `pdo_mysql`, `mbstring`, `fileinfo`, `openssl`, `zip`, `dom`, `xml`, `xmlwriter`, `simplexml`, `iconv`, `gd` (recommended), `curl` (for AI and one-click updates) |
 | PHP settings | `memory_limit=256M`, `upload_max_filesize=8M`, `post_max_size=10M`, `max_execution_time=60` |
 | Web server | Apache or LiteSpeed with `.htaccess` (standard on cPanel); Nginx with a normal PHP front-controller setup |
 | Disk | About 120 MB, plus space for uploads and backups |
@@ -107,7 +108,7 @@ Deploying to cPanel shared hosting takes about 20 minutes. The summary is below;
 6. **Run the installer.** Open your site, fix anything the checks flag, paste the setup code from `storage/install-code.txt`, enter the database and admin details, and click *Install Roleprint*.
 7. **Verify.** In *Admin Console → Diagnostics*, run *Test PDF & DOCX generation*. Confirm that `https://roleprint.example.com/.env` returns *Not found*.
 8. **Configure email** in `.env` (see [Configuration](#configuration)) and use *Diagnostics → Send test email*.
-9. **Add the daily cron job** (*Cron Jobs → Once Per Day*):
+9. **Add the daily cron job** (*Cron Jobs → Once Per Day*). It makes the daily backup, cleans up expired files and checks for new releases:
    ```bash
    /usr/local/bin/php /home/USER/roleprint/cron/run.php >/dev/null 2>&1
    ```
@@ -181,6 +182,7 @@ All settings live in `.env`. The installer generates it, and [`.env.example`](.e
 | `BACKUP_KEEP`, `BACKUP_PASSWORD` | Number of daily backups to keep, and an optional encryption password |
 | `OPERATOR_NAME`, `SUPPORT_EMAIL`, `LEGAL_JURISDICTION`, `HOSTING_LOCATION` | Details shown on the legal and help pages |
 | `AI_ENABLED`, `AI_DAILY_LIMIT` | Global AI switch and per-user daily request limit |
+| `UPDATES_ENABLED`, `UPDATE_REPO` | One-click updates (on by default) and the GitHub repository releases come from |
 
 <details>
 <summary><strong>Example SMTP configuration (cPanel mailbox)</strong></summary>
@@ -206,7 +208,33 @@ MAIL_FROM_NAME=Roleprint
 
 ## Updating to the latest version
 
-An update replaces only the application code. Your data lives outside the code, so you can carry it across untouched:
+An update replaces only the application code. Your settings, database, uploads and backups are kept, and database updates only add what the new version needs; they never drop or reset existing data.
+
+### One-click update (recommended)
+
+Roleprint checks GitHub for new releases every day (via the cron job) and whenever you open *Admin → Updates*. When a newer version is available, administrators see a notice at the top of every page.
+
+1. Open **Admin → Updates** and read the release notes.
+2. Click **Update now** and keep the page open. A progress bar shows each step, and the page reloads with the result when it finishes, usually within a minute.
+
+Behind the scenes, Roleprint:
+
+1. **backs up** the database and uploaded files (listed as *Before update* in *Admin → Backups*);
+2. **downloads** the release from GitHub and verifies it against the published SHA-256 checksum;
+3. **replaces the program files**, with the site in maintenance mode for only a few seconds. `.env` and everything in `storage/` are never touched;
+4. **updates the database** and turns maintenance mode off again.
+
+Each step runs as its own short request, so updates don't hit hosting time limits. If something goes wrong:
+
+- a failure before the files are replaced leaves the site exactly as it was;
+- a failure afterwards puts the previous version back automatically, and restores the pre-update backup if the database had already changed;
+- for 7 days after an update, **Undo update** on the same page returns to the previous version.
+
+**Requirements:** PHP must be able to write to the `roleprint` folder (the normal cPanel setup), the `zip` and `curl` extensions must be enabled, and the server must be able to reach `github.com` over HTTPS. The Updates page checks all of this and explains anything that's missing. One-click updates aren't used for Git installs or the fallback layout; update those as described below. To turn the feature off, set `UPDATES_ENABLED=false`.
+
+### Manual update (release zip)
+
+Use this if one-click updates aren't available on your host. These items hold your data and must be carried across:
 
 | Keep | What it holds |
 | --- | --- |
@@ -216,20 +244,16 @@ An update replaces only the application code. Your data lives outside the code, 
 | `storage/backups/` | Your backups |
 | `storage/roleprint.sqlite` | The database, **only** if you use SQLite (`DB_DRIVER=sqlite`). With MySQL the data stays in the database and isn't touched by the file swap. |
 
-Database updates only add the changes the new version needs. They never drop or reset existing data.
-
-### On cPanel (release zip)
-
 1. **Back up.** In *Admin → Backups*, click *Create backup now* and **download** it. Keep a copy of `.env` too, since backups don't include it.
 2. **Turn on maintenance mode** in *Admin → Overview*.
 3. **Extract the new version next to the old one.** Download `roleprint-<version>.zip` from the [latest release](https://github.com/mkamranr/roleprint-lamp/releases/latest), upload it to `/home/USER`, and extract it into `/home/USER/update`. This gives you `/home/USER/update/roleprint`. Don't extract over the live folder.
 4. **Copy your data across.** Copy each item in the table above from `/home/USER/roleprint` into `/home/USER/update/roleprint`. Enable *Show Hidden Files* to see `.env`.
 5. **Swap the folders.** Rename `/home/USER/roleprint` to `roleprint-old`, then move `/home/USER/update/roleprint` to `/home/USER/roleprint`. The subdomain still points at `roleprint/public`, so nothing else changes.
-6. **Update the database.** Sign in, open *Admin → Diagnostics* and click *Run database update* if it is offered. If it isn't offered, the new version has no database changes.
+6. **Open the site.** The first page load makes a backup and applies any database changes automatically. (*Admin → Diagnostics → Run database update* remains available if you prefer to run it yourself.)
 7. **Check it.** Run *Test PDF & DOCX generation* in *Diagnostics*, open a resume and export a PDF.
 8. **Turn off maintenance mode.** Once you're happy, delete `roleprint-old` and the empty `update` folder.
 
-To undo an update, rename the folders back. If you already ran a database update, also restore the backup from step 1. See [RUNBOOK.md → Rolling back](RUNBOOK.md#rolling-back).
+To undo a manual update, rename the folders back. If the database was updated, also restore the backup from step 1. See [RUNBOOK.md → Rolling back](RUNBOOK.md#rolling-back).
 
 ### With SSH or a git checkout
 
@@ -246,8 +270,8 @@ php bin/console migrate                 # applies only new migrations
 ## Operations
 
 - **Backups.** *Admin Console → Backups* creates, downloads and restores backups, and the cron job takes one daily. Keep important backups off the server.
-- **Upgrading.** Back up and enable maintenance mode. Extract the new version alongside the old one, then copy across `.env`, `storage/installed.lock`, `storage/private` and `storage/backups`. Swap the folders and click *Run database update* in *Diagnostics*. Full steps: [DEPLOYMENT.md → Updating](DEPLOYMENT.md#updating-to-a-new-version).
-- **Hotfixes.** Upload only the changed files over the existing ones.
+- **Updates.** *Admin → Updates → Update now* installs new releases with a backup and automatic rollback. Manual steps: [Updating to the latest version](#updating-to-the-latest-version) and [DEPLOYMENT.md → Updating](DEPLOYMENT.md#updating-to-a-new-version).
+- **Hotfixes.** Upload only the changed files over the existing ones. Any database changes are applied automatically on the next page load.
 - **Incidents, restore and rollback.** See [RUNBOOK.md](RUNBOOK.md).
 
 ## Troubleshooting
@@ -260,6 +284,8 @@ php bin/console migrate                 # applies only new migrations
 | "Could not connect to the database" | Use the full prefixed names (`USER_…`) and grant the user ALL PRIVILEGES. |
 | Folder is named `roleprint-main` after a GitHub download | Rename it to `roleprint`, or point the document root at its `public` folder. |
 | PDF export fails or is blank | Raise `memory_limit` to 256M. |
+| *Admin → Updates* says the server can't update itself | Follow the reason shown: usually folder permissions (folders `755`, files `644`, owned by your cPanel user) or a missing `zip`/`curl` extension. Otherwise use the [manual update](#manual-update-release-zip). |
+| *Admin → Updates* can't reach GitHub | The host must allow outbound HTTPS to `github.com`. Check again later, or update manually. |
 | Emails don't arrive | Check `MAIL_DRIVER=smtp`, the port/encryption pair (465 + `ssl` or 587 + `tls`) and *Admin Console → Error log*. |
 | Anything else | Check `storage/logs/php-error.log` and [DEPLOYMENT.md → Troubleshooting](DEPLOYMENT.md#troubleshooting). |
 
