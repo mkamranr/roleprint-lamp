@@ -86,16 +86,10 @@ Before releasing:
 
 1. Run `vendor/bin/phpunit` locally. All tests must pass.
 2. Run `composer audit`. It should report no advisories.
-3. Bump the version number in the `VERSION` file.
-4. Run `bin/make-release.sh`. This produces `dist/roleprint-<version>.zip`. Keep every released zip: it is your rollback bundle.
+3. Bump the version number in the `VERSION` file and push to `main`.
+4. Publish a GitHub release tagged `v<version>`. The Release workflow builds `roleprint-<version>.zip` and its checksum and attaches them (details in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#releases)).
 
-To deploy it, follow "Updating to a new version" in `DEPLOYMENT.md`. In short:
-1. back up;
-2. turn maintenance mode on;
-3. swap the folder, keeping `.env` and `storage/`;
-4. run the database update;
-5. smoke test;
-6. turn maintenance mode off.
+To deploy it, open **Admin → Updates** on the server and click **Update now**. It backs up, installs and updates the database by itself. Manual steps are in [docs/UPDATING.md](docs/UPDATING.md). Afterwards, run the smoke test.
 
 Smoke test, about 3 minutes:
 - sign in;

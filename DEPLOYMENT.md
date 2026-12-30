@@ -169,7 +169,7 @@ Before you share the address with real users:
 | `UPLOAD_MAX_BYTES` | Largest import file in bytes (default 5 MB) |
 | `AI_ENABLED=false` | Turn AI off everywhere |
 
-Do **not** change `APP_KEY` after installing. Saved AI keys are encrypted with it and would have to be entered again.
+Do **not** change `APP_KEY` after installing. Saved AI keys are encrypted with it and would have to be entered again. Every setting is described in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 ## Backups
 
@@ -185,54 +185,27 @@ Your host's own cPanel backups are a good second layer. To restore, see `RUNBOOK
 
 ## Updating to a new version
 
-### From the Admin Console (recommended)
+When a new release is out, administrators see a notice at the top of every page. Open **Admin → Updates** and click **Update now**. Roleprint backs up first, installs the release with a progress bar, and puts the previous version back by itself if anything fails.
 
-The daily cron job checks GitHub for a new release. When there is one, administrators see "Roleprint X.Y.Z is available" at the top of every page.
-
-1. Open **Admin → Updates**, read what's new and click **Update now**. Keep the page open; it takes about a minute.
-2. The app then:
-   - makes a backup ("Before update" in Admin → Backups);
-   - downloads the release and checks its checksum;
-   - turns on maintenance mode;
-   - replaces the program files;
-   - runs the database update;
-   - turns maintenance mode off.
-
-   `.env`, uploads, backups and the database are never replaced.
-3. If anything fails, the previous version is put back automatically, and the data too if the database had already changed. For 7 days you can also click **Undo update** on the same page.
-
-This needs PHP to be able to write to the `roleprint` folder (the normal cPanel setup), the `zip` and `curl` extensions, and outbound HTTPS to github.com. The Updates page says what is missing if any of these isn't true. It is not available for the fallback layout or for copies installed with Git (use **Pull** in cPanel's Git Version Control instead). To turn it off, set `UPDATES_ENABLED=false` in `.env`.
-
-After any update, including a manual one, the first page load applies database changes by itself, after making a backup. You no longer need to remember **Run database update**; it stays in Diagnostics just in case.
-
-### By hand
-
-1. In **Admin → Backups**, click **Create backup now** and download it. In **Admin → Overview**, turn on **maintenance mode**.
-2. Upload the new zip to your home folder. Extract it into a new folder, `/home/USER/update`, by typing that path in the Extract dialog. You now have `/home/USER/update/roleprint`.
-3. Copy these from `/home/USER/roleprint` into `/home/USER/update/roleprint`:
-   - `.env`
-   - `storage/installed.lock`
-   - the whole `storage/private` folder
-   - the whole `storage/backups` folder
-4. Rename `/home/USER/roleprint` to `roleprint-old`. Then move `/home/USER/update/roleprint` to `/home/USER/roleprint`. The subdomain keeps pointing at `roleprint/public`.
-5. Sign in, open **Admin → Diagnostics** and click **Run database update** if it is offered. If it is not offered, the new version has no database changes.
-6. Turn maintenance mode off (Admin → Overview).
-7. When everything works, delete `roleprint-old` and the empty `update` folder.
-
-If something goes wrong, see "Rolling back" in `RUNBOOK.md`.
+If your host can't use one-click updates, the Updates page explains why. In that case, follow the manual steps. Both ways are described in **[docs/UPDATING.md](docs/UPDATING.md)**.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | "500 Internal Server Error" right after extracting | PHP version below 8.2. Repeat step 1. |
+| Installer flags `mbstring`, `zip`, `dom` or similar | Turn them on in *Select PHP Version → Extensions*. "Native" PHP can't be changed, so choose a numbered version. |
 | Page shows a file listing, or the site shows `app/` and `vendor/` | The document root is not `roleprint/public`. Repeat step 3. |
+| Folder is named `roleprint-main` after a GitHub download | Rename it to `roleprint`, or point the document root at its `public` folder. |
 | Installer: "Could not connect to the database" | Use the full prefixed names (`USER_...`) and check the user was added to the database with ALL PRIVILEGES. |
 | Installer: "storage/ folder is writable" ❌ | In File Manager set `roleprint/storage` and its subfolders to permission `755`. |
 | PDF export fails or is blank | Raise `memory_limit` to 256M; check Admin → Diagnostics. |
 | Imports of larger PDFs or Word files fail | Raise `upload_max_filesize` and `post_max_size` (step 1). |
-| Site still shows the installer after an update | `storage/installed.lock` or `.env` was not copied over (update step 3). |
-| Errors you can't explain | Look at `roleprint/storage/logs/php-error.log`. |
+| Emails don't arrive | Check `MAIL_DRIVER=smtp` and the port/encryption pair (465 with `ssl`, or 587 with `tls`), then Admin → Error log. |
+| *Admin → Updates* says the server can't update itself | Follow the reason shown. It's usually folder permissions (folders `755`, files `644`, owned by your cPanel user) or a missing `zip`/`curl` extension. Otherwise update manually ([docs/UPDATING.md](docs/UPDATING.md)). |
+| *Admin → Updates* can't reach GitHub | The host must allow outbound HTTPS to `github.com`. Try again later, or update manually. |
+| Site still shows the installer after a manual update | `storage/installed.lock` or `.env` was not copied over ([docs/UPDATING.md](docs/UPDATING.md#manual-update-release-zip), step 4). |
+| Errors you can't explain | Look at `roleprint/storage/logs/php-error.log`, or Admin → Error log. |
 
 ## Fallback layout (only if the document root cannot be `roleprint/public`)
 
